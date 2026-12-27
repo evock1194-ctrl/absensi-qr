@@ -1,5 +1,6 @@
 import { QrCode } from "lucide-react";
 import { requireContext, isAdmin } from "@/lib/auth";
+import { PresenceBeacon } from "@/components/presence";
 import { BottomNav, SidebarNav, type NavItem } from "@/components/nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh bg-slate-50">
+      <PresenceBeacon />
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col border-r border-slate-200 bg-white p-3 md:flex lg:w-[260px] lg:p-4 print:hidden">
         <div className="mb-6 flex items-center gap-3 px-1">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">

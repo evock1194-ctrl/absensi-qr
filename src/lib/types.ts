@@ -21,6 +21,8 @@ export interface Profile {
   email: string;
   role: UserRole;
   avatar_url: string | null;
+  last_seen_at?: string | null;
+  joined_at?: string | null;
 }
 
 export interface ClassRow {

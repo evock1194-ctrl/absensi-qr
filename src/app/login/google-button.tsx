@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { btnSecondary } from "@/components/ui";
 
-export function GoogleButton({ className }: { className?: string } = {}) {
+interface Props {
+  className?: string;
+  /** Pintu masuk yang dipilih; dipakai callback untuk mencocokkan peran akun. */
+  intent?: "siswa" | "staf";
+  /** Path internal tujuan setelah login (mis. /undangan/<token>). */
+  next?: string;
+}
+export function GoogleButton({ className, intent, next }: Props = {}) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -18,6 +25,10 @@ export function GoogleButton({ className }: { className?: string } = {}) {
 
   async function signIn() {
     setLoading(true);
+    // Disimpan di cookie (bukan query redirectTo) agar cocok dengan Redirect URL yang terdaftar di Supabase.
+    const cookie = "; path=/; max-age=600; samesite=lax";
+    document.cookie = `qh_intent=${intent ?? ""}${cookie}`;
+    document.cookie = `qh_next=${next ? encodeURIComponent(next) : ""}${cookie}`;
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",

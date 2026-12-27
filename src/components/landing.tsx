@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import {
-  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, Menu, QrCode, ShieldCheck, Smartphone, X, Zap,
+  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, GraduationCap, Menu, QrCode, ShieldCheck, Smartphone, X, Zap,
 } from "lucide-react";
-import { GoogleButton } from "@/app/login/google-button";
 
 const NAV = [
   { href: "#fitur", label: "Fitur" },
@@ -49,12 +48,12 @@ function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Link href="/login" className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Masuk</Link>
+          <Link href="/login/siswa" className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Masuk Siswa</Link>
           <Link
-            href="/login"
+            href="/login/staf"
             className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
           >
-            Mulai Gratis
+            Admin / Operator
           </Link>
         </div>
         <button
@@ -74,8 +73,8 @@ function Navbar() {
             </a>
           ))}
           <div className="flex gap-2 pt-2">
-            <Link href="/login" className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-semibold text-slate-700">Masuk</Link>
-            <Link href="/login" className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">Mulai Gratis</Link>
+            <Link href="/login/siswa" className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-semibold text-slate-700">Masuk Siswa</Link>
+            <Link href="/login/staf" className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">Admin / Operator</Link>
           </div>
         </div>
       )}
@@ -201,12 +200,17 @@ function Hero() {
             Solusi absensi digital praktis, cepat, dan akurat untuk sekolah &amp; kampus. Catat kehadiran siswa secara real-time dalam hitungan detik tanpa kertas.
           </motion.p>
           <motion.div variants={item} className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <GoogleButton className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60" />
             <Link
-              href="/login"
+              href="/login/siswa"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              <GraduationCap size={17} className="text-indigo-600" /> Masuk Siswa
+            </Link>
+            <Link
+              href="/login/staf"
               className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
             >
-              Mulai Sekarang
+              Admin / Operator
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </Link>
           </motion.div>
@@ -232,7 +236,7 @@ const FEATURES = [
   { icon: ShieldCheck, title: "Anti-Manipulasi", text: "Setiap siswa punya QR unik sehingga titip absen sulit dilakukan." },
 ];
 const STEPS = [
-  { icon: Smartphone, title: "Masuk dengan Google", text: "Operator dan siswa login memakai akun Google." },
+  { icon: Smartphone, title: "Masuk dengan Google", text: "Operator masuk lewat link undangan, siswa lewat kode klaim atau pendaftaran sekolah." },
   { icon: QrCode, title: "Pindai QR", text: "Operator memindai kartu QR siswa saat masuk kelas." },
   { icon: BarChart3, title: "Pantau & Rekap", text: "Lihat kehadiran langsung dan unduh laporan." },
 ];
@@ -289,7 +293,8 @@ function Sections() {
                 <li key={t} className="flex items-center gap-2"><Check size={16} className="text-emerald-500" />{t}</li>
               ))}
             </ul>
-            <Link href="/login" className="mt-6 block rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white">Mulai Gratis</Link>
+            <Link href="/login" className="mt-6 block rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white">Masuk</Link>
+            <p className="mt-3 text-xs text-slate-500">Sekolah baru didaftarkan oleh Super Admin.</p>
           </div>
         </div>
       </section>

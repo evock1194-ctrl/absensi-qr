@@ -32,16 +32,23 @@ export async function requireContext(): Promise<AppContext & { tenant: Tenant }>
   const ctx = await getContext();
   // "?error=profile" mencegah loop: proxy tidak mengalihkan /login ke /dashboard jika ada error.
   if (!ctx) redirect("/login?error=profile");
-  if (!ctx.tenant) redirect("/onboarding");
+  if (!ctx.tenant) redirect(ctx.profile.role === "super_admin" ? "/super" : "/onboarding");
   if (ctx.profile.role === "siswa") redirect("/kartu-saya");
   return ctx as AppContext & { tenant: Tenant };
+}
+/** Halaman khusus Super Admin (pengelola semua sekolah). */
+export async function requireSuperAdmin(): Promise<AppContext> {
+  const ctx = await getContext();
+  if (!ctx) redirect("/login?error=profile");
+  if (ctx.profile.role !== "super_admin") redirect("/dashboard");
+  return ctx;
 }
 
 /** Halaman khusus siswa. */
 export async function requireStudent(): Promise<AppContext & { tenant: Tenant }> {
   const ctx = await getContext();
   if (!ctx) redirect("/login?error=profile");
-  if (!ctx.tenant) redirect("/onboarding");
+  if (!ctx.tenant) redirect(ctx.profile.role === "super_admin" ? "/super" : "/onboarding");
   if (ctx.profile.role !== "siswa") redirect("/dashboard");
   return ctx as AppContext & { tenant: Tenant };
 }
@@ -58,6 +65,7 @@ export const isAdmin = (role: Profile["role"]) => role === "admin";
 export async function requireNoTenant(): Promise<AppContext> {
   const ctx = await getContext();
   if (!ctx) redirect("/login?error=profile");
+  if (ctx.profile.role === "super_admin") redirect("/super");
   if (ctx.tenant) redirect(ctx.profile.role === "siswa" ? "/kartu-saya" : "/dashboard");
   return ctx;
 }

@@ -2,9 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KeyRound, School, UserPlus } from "lucide-react";
 import { requireNoTenant } from "@/lib/auth";
-import { btnPrimary, btnSecondary, card, input, label, Notice } from "@/components/ui";
+import { btnSecondary, card, Notice } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { createSchool } from "./actions";
 
 interface Reg {
   status: "pending" | "approved" | "rejected";
@@ -67,24 +66,15 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
               <span className="block text-xs text-slate-500">Pakai kode sekolah. Perlu persetujuan Admin.</span>
             </span>
           </Link>
-          <details className="group p-4">
-            <summary className="flex cursor-pointer list-none items-center gap-3">
-              <School className="shrink-0 text-indigo-600" />
-              <span>
-                <span className="block text-sm font-semibold text-slate-900">Saya guru / pengelola sekolah</span>
-                <span className="block text-xs text-slate-500">Buat sekolah baru, atau minta Admin mengundang email Anda lalu muat ulang.</span>
+          <div className="flex items-center gap-3 p-4">
+            <School className="shrink-0 text-indigo-600" />
+            <span>
+              <span className="block text-sm font-semibold text-slate-900">Saya guru / operator / admin sekolah</span>
+              <span className="block text-xs text-slate-500">
+                Buka link undangan dari Admin sekolah atau Super Admin, lalu masuk dengan email yang diundang. Sekolah baru didaftarkan oleh Super Admin.
               </span>
-            </summary>
-            <form action={createSchool} className="mt-4 space-y-3">
-              <div>
-                <label htmlFor="name" className={label}>
-                  Nama sekolah / instansi
-                </label>
-                <input id="name" name="name" required maxLength={150} placeholder="SMA Negeri 1 Bojonegoro" className={input} />
-              </div>
-              <SubmitButton className={`${btnPrimary} w-full`}>Buat sekolah baru</SubmitButton>
-            </form>
-          </details>
+            </span>
+          </div>
         </div>
 
         <div className="flex gap-2">

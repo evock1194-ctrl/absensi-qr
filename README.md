@@ -13,13 +13,15 @@ Aplikasi absensi kelas berbasis QR Code. Next.js (App Router) + Supabase + Tailw
      4. `supabase/migrations/0004_siswa_profil.sql` (foto + profil siswa)
      5. `supabase/migrations/0005_perf_rls.sql` (optimasi RLS)
      6. `supabase/migrations/0006_izin_dan_kunci_nama.sql` (izin/sakit + nama dikunci)
+     7. `supabase/migrations/0007_super_admin_undangan.sql` (Super Admin, link undangan, status aktif)
    - *Authentication → Providers → Google*: aktifkan dan isi Client ID/Secret dari Google Cloud Console.
    - *Authentication → URL Configuration*: tambahkan Redirect URL
      `http://localhost:3000/auth/callback` dan `https://<domain-vercel>/auth/callback`.
 2. **Env**: salin `.env.local.example` menjadi `.env.local`, isi URL dan anon key project.
 3. **Jalankan**: `npm install` lalu `npm run dev`, buka http://localhost:3000.
-4. Login dengan Google. Akun pertama membuat sekolah di halaman onboarding dan otomatis menjadi Admin.
-   Tambah Operator lewat *Pengaturan → Undang pengguna* (memakai email Google mereka).
+4. Jadikan satu akun Google (sebaiknya akun terpisah dari akun sekolah) sebagai Super Admin, di SQL Editor:
+   `update public.profiles set role = 'super_admin', tenant_id = null where email = 'email@anda.com';`
+   (akun itu harus pernah login sekali). Super Admin membuat sekolah di `/super` lalu mengundang Admin Sekolah lewat link.
 
 Kamera browser hanya jalan di HTTPS atau `localhost`. Untuk uji di HP, deploy ke Vercel
 atau gunakan tunnel HTTPS.
@@ -57,3 +59,12 @@ Import repository, isi env `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_
   melampirkan foto/PDF (maks. 3 MB, bucket privat `leave-docs`). Admin atau Operator menyetujui di menu *Pengajuan Izin*.
   Izin yang disetujui dibaca langsung oleh dashboard dan laporan (tidak ditulis sebagai baris absensi), dan hari efektif
   dihitung dari tanggal yang punya siswa hadir/terlambat, sehingga izin pada hari libur tidak membuat siswa lain terhitung alpha.
+
+## Peran dan undangan
+- **Super Admin** (`/super`): membuat sekolah, membuat link undangan Admin/Operator untuk sekolah mana pun, dan melihat siapa yang sudah bergabung serta sedang aktif.
+- **Admin Sekolah**: mengundang Operator lewat *Pengaturan → Undang pengguna lewat link*, mengelola siswa, kelas, dan persetujuan.
+- **Operator**: scan QR dan melihat laporan.
+- **Link undangan** (`/undangan/<token>`): berlaku 7 hari, sekali pakai, hanya bisa dipakai akun Google dengan email yang diundang.
+- **Status aktif**: aplikasi mengirim penanda tiap 60 detik saat tab staf terbuka (`touch_presence`). Aktif = terlihat dalam 2 menit terakhir.
+- Sekolah tidak lagi bisa dibuat sendiri lewat onboarding.
+- Login dibagi dua pintu: `/login/siswa` dan `/login/staf`. Pintu yang dipilih dicocokkan dengan peran akun di `/auth/callback`.

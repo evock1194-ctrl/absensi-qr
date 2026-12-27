@@ -23,18 +23,18 @@ export async function updateTenant(formData: FormData) {
 }
 
 export async function inviteUser(formData: FormData) {
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile, userId } = await requireAdmin();
   const email = str(formData, "email").toLowerCase();
   const role = str(formData, "role");
   if (!EMAIL_RE.test(email) || email.length > 255) redirect(withMsg(PATH, "error", "Email tidak valid."));
   if (role !== "operator" && role !== "admin") redirect(withMsg(PATH, "error", "Peran tidak valid."));
 
-  const { error } = await supabase.from("invitations").insert({ tenant_id: profile.tenant_id, email, role });
-  if (error) redirect(withMsg(PATH, "error", error.code === "23505" ? "Email itu sudah diundang." : "Gagal membuat undangan."));
+  const { error } = await supabase.from("invitations").insert({ tenant_id: profile.tenant_id, email, role, invited_by: userId });
+  if (error) redirect(withMsg(PATH, "error", error.code === "23505" ? "Email itu sudah diundang. Batalkan undangan lama dulu." : "Gagal membuat undangan."));
 
   // Jika orangnya sudah punya akun tapi belum punya sekolah, ia akan bergabung saat membuka /onboarding.
   revalidatePath(PATH);
-  redirect(withMsg(PATH, "ok", `Undangan untuk ${email} dibuat. Minta ia login dengan Google memakai email tersebut.`));
+  redirect(withMsg(PATH, "ok", `Undangan untuk ${email} dibuat. Salin link-nya dan kirim ke yang bersangkutan.`));
 }
 
 export async function cancelInvite(formData: FormData) {
