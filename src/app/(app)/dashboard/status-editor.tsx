@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Pencil } from "lucide-react";
 import { btnPrimary, input } from "@/components/ui";
 import { ATTENDANCE_STATUSES, type DailyRow } from "@/lib/types";
@@ -26,9 +27,9 @@ export function StatusEditor({ row, date, back }: { row: DailyRow; date: string;
           ))}
         </select>
         <input name="notes" defaultValue={row.notes ?? ""} maxLength={300} placeholder="Catatan (opsional)" className={input} />
-        <button type="submit" className={`${btnPrimary} w-full`}>
+        <SubmitButton className={`${btnPrimary} w-full`}>
           Simpan
-        </button>
+        </SubmitButton>
       </form>
     </details>
   );

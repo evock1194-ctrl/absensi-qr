@@ -1,6 +1,6 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Pencil, Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
-import { ConfirmButton } from "@/components/confirm-button";
 import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow } from "@/lib/types";
 import { addClass, deleteClass, updateClass } from "./actions";
@@ -38,9 +38,9 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
           </label>
           <input id="academic_year" name="academic_year" required defaultValue={defaultYear} pattern="\d{4}/\d{4}" className={input} />
         </div>
-        <button type="submit" className={`${btnPrimary} self-end`}>
+        <SubmitButton className={`${btnPrimary} self-end`}>
           Tambah
-        </button>
+        </SubmitButton>
       </form>
 
       <ul className={`${card} divide-y divide-slate-100`}>
@@ -61,16 +61,16 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
                   <input type="hidden" name="id" value={c.id} />
                   <input name="name" defaultValue={c.name} required maxLength={100} className={input} aria-label="Nama kelas" />
                   <input name="academic_year" defaultValue={c.academic_year} required pattern="\d{4}/\d{4}" className={input} aria-label="Tahun ajaran" />
-                  <button type="submit" className={`${btnPrimary} w-full`}>
+                  <SubmitButton className={`${btnPrimary} w-full`}>
                     Simpan
-                  </button>
+                  </SubmitButton>
                 </form>
               </details>
               <form action={deleteClass}>
                 <input type="hidden" name="id" value={c.id} />
-                <ConfirmButton message={`Hapus kelas ${c.name}?`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${c.name}`}>
+                <SubmitButton confirmMessage={`Hapus kelas ${c.name}?`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${c.name}`}>
                   <Trash2 size={14} /> Hapus
-                </ConfirmButton>
+                </SubmitButton>
               </form>
             </div>
           </li>

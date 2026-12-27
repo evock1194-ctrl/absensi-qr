@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
@@ -40,9 +41,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
           </label>
           <input id="late_time" name="late_time" type="time" defaultValue={tenant.late_time.slice(0, 5)} required className={input} />
         </div>
-        <button type="submit" className={`${btnPrimary} self-end`}>
+        <SubmitButton className={`${btnPrimary} self-end`}>
           Simpan
-        </button>
+        </SubmitButton>
         <p className="text-xs text-slate-500 sm:col-span-3">
           Scan setelah jam batas ({tenant.timezone}) dicatat sebagai Terlambat.
         </p>
@@ -56,9 +57,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
             <option value="operator">Operator</option>
             <option value="admin">Admin</option>
           </select>
-          <button type="submit" className={btnPrimary}>
+          <SubmitButton className={btnPrimary}>
             Undang
-          </button>
+          </SubmitButton>
         </form>
 
         {((invites ?? []) as Invitation[]).length > 0 && (
@@ -70,9 +71,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
                 </span>
                 <form action={cancelInvite}>
                   <input type="hidden" name="id" value={i.id} />
-                  <button type="submit" className={`${btnDanger} px-2 py-1 text-xs`} aria-label={`Batalkan undangan ${i.email}`}>
+                  <SubmitButton className={`${btnDanger} px-2 py-1 text-xs`} aria-label={`Batalkan undangan ${i.email}`}>
                     <Trash2 size={13} />
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

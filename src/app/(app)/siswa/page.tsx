@@ -1,7 +1,8 @@
+import Form from "next/form";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
 import { isAdmin, requireContext } from "@/lib/auth";
-import { ConfirmButton } from "@/components/confirm-button";
 import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow, StudentRow } from "@/lib/types";
 import { isUuid } from "@/lib/utils";
@@ -81,9 +82,9 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
               </label>
               <input id="full_name" name="full_name" required maxLength={150} className={input} />
             </div>
-            <button type="submit" className={`${btnPrimary} sm:col-span-2`}>
+            <SubmitButton className={`${btnPrimary} sm:col-span-2`}>
               Simpan siswa
-            </button>
+            </SubmitButton>
           </form>
 
           <form action={importStudents} className={`${card} grid gap-3 p-4`}>
@@ -101,14 +102,14 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
                 </option>
               ))}
             </select>
-            <button type="submit" className={btnSecondary}>
+            <SubmitButton className={btnSecondary}>
               <Upload size={16} /> Import
-            </button>
+            </SubmitButton>
           </form>
         </div>
       )}
 
-      <form className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto]`}>
+      <Form action="/siswa" className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto]`}>
         <select name="class" defaultValue={classId ?? ""} className={input} aria-label="Kelas">
           <option value="">Semua kelas</option>
           {classList.map((c) => (
@@ -118,10 +119,10 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
           ))}
         </select>
         <input name="q" defaultValue={q} placeholder="Cari nama / NIS..." className={input} />
-        <button type="submit" className={btnPrimary}>
+        <SubmitButton className={btnPrimary}>
           Cari
-        </button>
-      </form>
+        </SubmitButton>
+      </Form>
 
       {list.length >= LIMIT && <Notice kind="error">Menampilkan {LIMIT} siswa pertama. Gunakan filter kelas atau pencarian.</Notice>}
 
@@ -157,29 +158,29 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
                         </option>
                       ))}
                     </select>
-                    <button type="submit" className={`${btnPrimary} w-full`}>
+                    <SubmitButton className={`${btnPrimary} w-full`}>
                       Simpan
-                    </button>
+                    </SubmitButton>
                   </form>
                 </details>
                 <form action={toggleStudent}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="active" value={String(!s.is_active)} />
-                  <button type="submit" className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                  <SubmitButton className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
                     {s.is_active ? "Nonaktifkan" : "Aktifkan"}
-                  </button>
+                  </SubmitButton>
                 </form>
                 <form action={resetQr}>
                   <input type="hidden" name="id" value={s.id} />
-                  <ConfirmButton message="Buat QR baru? Kartu lama tidak akan berlaku lagi." className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">
+                  <SubmitButton confirmMessage="Buat QR baru? Kartu lama tidak akan berlaku lagi." className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">
                     <RotateCcw size={14} /> Reset QR
-                  </ConfirmButton>
+                  </SubmitButton>
                 </form>
                 <form action={deleteStudent}>
                   <input type="hidden" name="id" value={s.id} />
-                  <ConfirmButton message={`Hapus ${s.full_name} beserta seluruh riwayat absensinya? Gunakan "Nonaktifkan" jika hanya ingin menyembunyikan.`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${s.full_name}`}>
+                  <SubmitButton confirmMessage={`Hapus ${s.full_name} beserta seluruh riwayat absensinya? Gunakan "Nonaktifkan" jika hanya ingin menyembunyikan.`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${s.full_name}`}>
                     <Trash2 size={14} />
-                  </ConfirmButton>
+                  </SubmitButton>
                 </form>
               </div>
             )}

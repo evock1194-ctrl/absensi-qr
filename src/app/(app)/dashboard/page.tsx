@@ -1,3 +1,5 @@
+import Form from "next/form";
+import { SubmitButton } from "@/components/submit-button";
 import { requireContext } from "@/lib/auth";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { btnPrimary, card, input, Notice, PageHeader, StatusBadge } from "@/components/ui";
@@ -55,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
-      <form className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[160px_1fr_1fr_auto]`}>
+      <Form action="/dashboard" className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[160px_1fr_1fr_auto]`}>
         <input type="date" name="date" defaultValue={date} className={input} aria-label="Tanggal" />
         <select name="class" defaultValue={classId ?? ""} className={input} aria-label="Kelas">
           <option value="">Semua kelas</option>
@@ -66,10 +68,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ))}
         </select>
         <input name="q" defaultValue={q} placeholder="Cari nama / NIS..." className={input} />
-        <button type="submit" className={btnPrimary}>
+        <SubmitButton className={btnPrimary}>
           Terapkan
-        </button>
-      </form>
+        </SubmitButton>
+      </Form>
 
       {all.length >= 1000 && <Notice kind="error">Daftar dibatasi 1000 siswa. Pilih kelas tertentu untuk melihat semuanya.</Notice>}
 

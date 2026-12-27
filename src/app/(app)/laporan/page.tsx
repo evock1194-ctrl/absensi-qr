@@ -1,3 +1,5 @@
+import Form from "next/form";
+import { SubmitButton } from "@/components/submit-button";
 import { Download } from "lucide-react";
 import { requireContext } from "@/lib/auth";
 import { btnPrimary, btnSecondary, card, input, PageHeader, Notice } from "@/components/ui";
@@ -31,7 +33,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       </PageHeader>
       {error && <Notice kind="error">Gagal memuat laporan.</Notice>}
 
-      <form className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[180px_1fr_auto]`}>
+      <Form action="/laporan" className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[180px_1fr_auto]`}>
         <input type="month" name="month" defaultValue={month} className={input} aria-label="Bulan" />
         <select name="class" defaultValue={classId ?? ""} className={input} aria-label="Kelas">
           <option value="">Semua kelas</option>
@@ -41,10 +43,10 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
             </option>
           ))}
         </select>
-        <button type="submit" className={btnPrimary}>
+        <SubmitButton className={btnPrimary}>
           Terapkan
-        </button>
-      </form>
+        </SubmitButton>
+      </Form>
 
       <div className={`${card} overflow-x-auto`}>
         <table className="w-full min-w-[720px] text-left text-sm">

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { getContext } from "@/lib/auth";
 import { btnPrimary, btnSecondary, card, input, label, Notice } from "@/components/ui";
@@ -31,9 +32,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             </label>
             <input id="name" name="name" required maxLength={150} placeholder="SMA Negeri 1 Bojonegoro" className={input} />
           </div>
-          <button type="submit" className={`${btnPrimary} w-full`}>
+          <SubmitButton className={`${btnPrimary} w-full`}>
             Buat sekolah baru
-          </button>
+          </SubmitButton>
         </form>
 
         <div className="mt-3 flex gap-2">
@@ -41,9 +42,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             Muat ulang
           </a>
           <form action="/auth/signout" method="post" className="flex-1">
-            <button type="submit" className={`${btnSecondary} w-full`}>
+            <SubmitButton className={`${btnSecondary} w-full`}>
               Keluar
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </div>

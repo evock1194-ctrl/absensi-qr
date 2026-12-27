@@ -1,3 +1,5 @@
+import Form from "next/form";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { btnPrimary, card, input, Notice, PageHeader } from "@/components/ui";
@@ -34,7 +36,7 @@ export default async function KartuPage({ searchParams }: { searchParams: Promis
         <PageHeader title="Cetak Kartu QR" subtitle="Pilih kelas, lalu cetak (ukuran A4, 2 kolom)">
           {students.length > 0 && <PrintButton />}
         </PageHeader>
-        <form className={`${card} mb-5 flex flex-wrap gap-3 p-4`}>
+        <Form action="/siswa/kartu" className={`${card} mb-5 flex flex-wrap gap-3 p-4`}>
           <select name="class" defaultValue={classId ?? ""} className={`${input} max-w-xs`} aria-label="Kelas">
             <option value="" disabled>
               Pilih kelas
@@ -45,13 +47,13 @@ export default async function KartuPage({ searchParams }: { searchParams: Promis
               </option>
             ))}
           </select>
-          <button type="submit" className={btnPrimary}>
+          <SubmitButton className={btnPrimary}>
             Tampilkan
-          </button>
+          </SubmitButton>
           <Link href="/siswa" className="self-center text-sm text-slate-500 underline">
             Kembali
           </Link>
-        </form>
+        </Form>
         {students.length >= LIMIT && <Notice kind="error">Dibatasi {LIMIT} kartu per cetak.</Notice>}
         {!classId && !studentId && <p className="text-sm text-slate-500">Pilih kelas untuk menampilkan kartu.</p>}
         <Notice kind="success">
