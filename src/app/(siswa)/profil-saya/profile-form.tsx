@@ -127,13 +127,12 @@ export function ProfileForm({ tenantId, studentId, nis, className, initial, phot
             <p className="font-semibold text-slate-800">{className}</p>
           </div>
         </div>
-        <p className="text-xs text-slate-500">NIS dan kelas hanya bisa diubah oleh Admin sekolah.</p>
+        <p className="text-xs text-slate-500">NIS, nama, dan kelas hanya bisa diubah oleh Admin sekolah.</p>
 
         <div>
-          <label htmlFor="full_name" className={label}>
-            Nama lengkap
-          </label>
-          <input id="full_name" name="full_name" required maxLength={150} defaultValue={initial.full_name} className={input} />
+          <p className={label}>Nama lengkap</p>
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800">{initial.full_name}</p>
+          <p className="mt-1 text-xs text-slate-500">Nama dikunci. Jika ada kesalahan penulisan, minta Admin sekolah memperbaikinya.</p>
         </div>
         <div>
           <label htmlFor="phone" className={label}>

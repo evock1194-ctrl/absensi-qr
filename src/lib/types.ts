@@ -64,6 +64,7 @@ export interface DailyRow {
   status: AttendanceStatus | null;
   check_in_time: string | null;
   notes: string | null;
+  from_leave?: boolean;
 }
 
 export interface ReportRow {

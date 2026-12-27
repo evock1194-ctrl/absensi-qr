@@ -10,12 +10,13 @@ export async function signPhotoUrls(
   supabase: Supabase,
   paths: (string | null | undefined)[],
   ttlSeconds = 3600,
+  bucket: string = PHOTO_BUCKET,
 ): Promise<Map<string, string>> {
   const unique = [...new Set(paths.filter((p): p is string => !!p))];
   const map = new Map<string, string>();
   if (unique.length === 0) return map;
 
-  const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(unique, ttlSeconds);
+  const { data } = await supabase.storage.from(bucket).createSignedUrls(unique, ttlSeconds);
   for (const item of data ?? []) {
     if (item.path && item.signedUrl && !item.error) map.set(item.path, item.signedUrl);
   }

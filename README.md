@@ -12,6 +12,7 @@ Aplikasi absensi kelas berbasis QR Code. Next.js (App Router) + Supabase + Tailw
      3. `supabase/migrations/0003_siswa.sql`
      4. `supabase/migrations/0004_siswa_profil.sql` (foto + profil siswa)
      5. `supabase/migrations/0005_perf_rls.sql` (optimasi RLS)
+     6. `supabase/migrations/0006_izin_dan_kunci_nama.sql` (izin/sakit + nama dikunci)
    - *Authentication → Providers → Google*: aktifkan dan isi Client ID/Secret dari Google Cloud Console.
    - *Authentication → URL Configuration*: tambahkan Redirect URL
      `http://localhost:3000/auth/callback` dan `https://<domain-vercel>/auth/callback`.
@@ -51,3 +52,8 @@ Import repository, isi env `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_
 - **Profil siswa:** siswa mengubah nama, HP, tanggal lahir, alamat, dan foto (disimpan di bucket privat `student-photos`).
   Foto muncul di hasil scan sehingga petugas bisa mencocokkan wajah.
 - `vercel.json` memaksa fungsi berjalan di region `sin1` (Singapore). Ubah jika region Supabase Anda berbeda.
+- **Nama dikunci:** siswa tidak bisa mengubah nama; hanya Admin (Data Siswa, "Ubah").
+- **Izin/sakit dari siswa:** siswa memilih jenis (Sakit, Izin keluarga, Izin ibadah, Dispensasi, Lainnya), tanggal, alasan, dan
+  melampirkan foto/PDF (maks. 3 MB, bucket privat `leave-docs`). Admin atau Operator menyetujui di menu *Pengajuan Izin*.
+  Izin yang disetujui dibaca langsung oleh dashboard dan laporan (tidak ditulis sebagai baris absensi), dan hari efektif
+  dihitung dari tanggal yang punya siswa hadir/terlambat, sehingga izin pada hari libur tidak membuat siswa lain terhitung alpha.

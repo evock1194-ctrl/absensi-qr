@@ -20,13 +20,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const classId = isUuid(sp.class) ? sp.class : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
 
-  const [{ data: classes }, { data: daily, error }, pending] = await Promise.all([
+  const [{ data: classes }, { data: daily, error }, pending, pendingLeave] = await Promise.all([
     supabase.from("classes").select("id,name,academic_year").order("name"),
     supabase.rpc("daily_attendance", { p_date: date, p_class: classId }),
     isAdmin(profile.role)
       ? supabase.from("student_registrations").select("id", { count: "exact", head: true }).eq("status", "pending")
       : Promise.resolve({ count: 0 }),
+    supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
+  const pendingLeaveCount = pendingLeave.count ?? 0;
   const pendingCount = pending.count ?? 0;
   const canReset = isAdmin(profile.role);
   const className = classId ? ((classes ?? []) as ClassRow[]).find((c) => c.id === classId)?.name : null;
@@ -55,6 +57,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {sp.ok && <Notice kind="success">{sp.ok}</Notice>}
       {(sp.error || error) && <Notice kind="error">{sp.error ?? "Gagal memuat data absensi."}</Notice>}
+
+      {pendingLeaveCount > 0 && (
+        <Link
+          href="/pengajuan-izin"
+          className="mb-4 block rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800"
+        >
+          {pendingLeaveCount} pengajuan izin/sakit menunggu persetujuan. Tinjau sekarang →
+        </Link>
+      )}
 
       {pendingCount > 0 && (
         <Link
@@ -128,6 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <StatusBadge status={r.status} />
+              {r.from_leave && <span className="text-[10px] text-slate-500">izin disetujui</span>}
               <StatusEditor row={r} date={date} back={back} canReset={canReset} />
             </div>
           </li>
@@ -158,6 +170,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <td className="px-4 py-3 text-slate-600">{formatTime(r.check_in_time, tenant.timezone)}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={r.status} />
+                  {r.from_leave && <span className="ml-2 text-[10px] text-slate-500">izin disetujui</span>}
                 </td>
                 <td className="max-w-[200px] truncate px-4 py-3 text-slate-500">{r.notes ?? ""}</td>
                 <td className="px-4 py-3 text-right">

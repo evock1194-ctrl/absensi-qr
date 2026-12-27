@@ -120,8 +120,11 @@ export default async function KartuSayaPage({ searchParams }: { searchParams: Pr
             <span className="font-semibold text-slate-700">Belum absen</span>
           )}
         </div>
+        <Link href="/izin-saya" className="mt-3 inline-block rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
+          Ajukan izin / sakit
+        </Link>
         {!photoUrl && (
-          <Link href="/profil-saya" className="mt-3 inline-block text-xs font-semibold text-indigo-600 underline">
+          <Link href="/profil-saya" className="ml-3 mt-3 inline-block text-xs font-semibold text-indigo-600 underline">
             Tambahkan foto profil
           </Link>
         )}

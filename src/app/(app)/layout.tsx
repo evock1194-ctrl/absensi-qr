@@ -12,6 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/siswa", label: "Data Siswa", icon: "siswa" },
     ...(admin ? ([{ href: "/kelas", label: "Data Kelas", icon: "kelas" }] as NavItem[]) : []),
     ...(admin ? ([{ href: "/pendaftaran", label: "Pendaftaran", icon: "pendaftaran" }] as NavItem[]) : []),
+    { href: "/pengajuan-izin", label: "Pengajuan Izin", icon: "izin" },
     { href: "/laporan", label: "Laporan", icon: "laporan" },
     ...(admin ? ([{ href: "/pengaturan", label: "Pengaturan", icon: "pengaturan" }] as NavItem[]) : []),
     { href: "/akun", label: "Akun", icon: "akun" },
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const more: NavItem[] = [
     ...(admin ? ([{ href: "/kelas", label: "Data Kelas", icon: "kelas" }] as NavItem[]) : []),
     ...(admin ? ([{ href: "/pendaftaran", label: "Pendaftaran Siswa", icon: "pendaftaran" }] as NavItem[]) : []),
+    { href: "/pengajuan-izin", label: "Pengajuan Izin", icon: "izin" },
     { href: "/laporan", label: "Laporan", icon: "laporan" },
     ...(admin ? ([{ href: "/pengaturan", label: "Pengaturan", icon: "pengaturan" }] as NavItem[]) : []),
     { href: "/akun", label: "Akun", icon: "akun" },

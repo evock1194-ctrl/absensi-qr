@@ -37,7 +37,7 @@ export function StatusEditor({
           <input name="notes" defaultValue={row.notes ?? ""} maxLength={300} placeholder="Catatan (opsional)" className={input} />
           <SubmitButton className={`${btnPrimary} w-full`}>Simpan</SubmitButton>
         </form>
-        {canReset && row.status !== null && (
+        {canReset && row.status !== null && !row.from_leave && (
           <form action={resetStudentAttendance}>
             <input type="hidden" name="student_id" value={row.student_id} />
             <input type="hidden" name="date" value={date} />
