@@ -3,9 +3,9 @@
 import Link, { useLinkStatus } from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Loader2, MoreHorizontal, LayoutDashboard, ScanLine, Users, School, FileBarChart, Settings, UserCircle } from "lucide-react";
+import { Loader2, MoreHorizontal, UserCheck, LayoutDashboard, ScanLine, Users, School, FileBarChart, Settings, UserCircle } from "lucide-react";
 
-const ICONS = { dashboard: LayoutDashboard, scan: ScanLine, siswa: Users, kelas: School, laporan: FileBarChart, pengaturan: Settings, akun: UserCircle };
+const ICONS = { dashboard: LayoutDashboard, scan: ScanLine, siswa: Users, kelas: School, laporan: FileBarChart, pengaturan: Settings, akun: UserCircle, pendaftaran: UserCheck };
 
 export interface NavItem {
   href: string;

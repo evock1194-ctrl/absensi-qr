@@ -1,12 +1,12 @@
 import Form from "next/form";
 import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
-import { Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
+import { KeyRound, Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
 import { isAdmin, requireContext } from "@/lib/auth";
 import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow, StudentRow } from "@/lib/types";
 import { isUuid } from "@/lib/utils";
-import { addStudent, deleteStudent, importStudents, resetQr, toggleStudent, updateStudent } from "./actions";
+import { addStudent, deleteStudent, importStudents, resetQr, toggleStudent, unlinkStudent, updateStudent } from "./actions";
 
 const LIMIT = 300;
 
@@ -23,7 +23,7 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
 
   let query = supabase
     .from("students")
-    .select("id,class_id,nis,full_name,qr_token,is_active,classes(name)")
+    .select(admin ? "id,class_id,nis,full_name,qr_token,is_active,claim_code,user_id,classes(name)" : "id,class_id,nis,full_name,qr_token,is_active,classes(name)")
     .order("full_name")
     .limit(LIMIT);
   if (classId) query = query.eq("class_id", classId);
@@ -42,9 +42,14 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Data Siswa" subtitle={admin ? "Kelola siswa dan kartu QR" : "Daftar siswa"}>
         {admin && (
-          <Link href={kartuHref} className={btnSecondary}>
-            <Printer size={16} /> Cetak Kartu QR
-          </Link>
+          <>
+            <a href={`/siswa/kode-klaim/export${classId ? `?class=${classId}` : ""}`} className={btnSecondary}>
+              <KeyRound size={16} /> Export kode klaim
+            </a>
+            <Link href={kartuHref} className={btnSecondary}>
+              <Printer size={16} /> Cetak Kartu QR
+            </Link>
+          </>
         )}
       </PageHeader>
 
@@ -137,6 +142,17 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
               <p className="text-xs text-slate-500">
                 {s.nis} · {s.classes?.name ?? "-"}
               </p>
+              {admin && (
+                <p className="mt-0.5 text-xs">
+                  {s.user_id ? (
+                    <span className="font-semibold text-emerald-600">Akun terhubung</span>
+                  ) : (
+                    <span className="text-slate-500">
+                      Kode klaim: <code className="font-mono font-semibold text-slate-700">{s.claim_code?.slice(0, 4)}-{s.claim_code?.slice(4)}</code>
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
             {admin && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -163,6 +179,14 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
                     </SubmitButton>
                   </form>
                 </details>
+                {s.user_id && (
+                  <form action={unlinkStudent}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <SubmitButton confirmMessage={`Lepas akun Google dari ${s.full_name}?`} className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                      Lepas akun
+                    </SubmitButton>
+                  </form>
+                )}
                 <form action={toggleStudent}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="active" value={String(!s.is_active)} />

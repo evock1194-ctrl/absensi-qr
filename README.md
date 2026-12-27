@@ -6,7 +6,10 @@ Aplikasi absensi kelas berbasis QR Code. Next.js (App Router) + Supabase + Tailw
 
 1. **Supabase**
    - Buat project di https://supabase.com.
-   - Buka *SQL Editor*, jalankan seluruh isi `supabase/migrations/0001_init.sql`.
+   - Buka *SQL Editor*, jalankan berurutan, **masing-masing sebagai query terpisah**:
+     1. `supabase/migrations/0001_init.sql`
+     2. `supabase/migrations/0002_siswa_enum.sql`
+     3. `supabase/migrations/0003_siswa.sql`
    - *Authentication → Providers → Google*: aktifkan dan isi Client ID/Secret dari Google Cloud Console.
    - *Authentication → URL Configuration*: tambahkan Redirect URL
      `http://localhost:3000/auth/callback` dan `https://<domain-vercel>/auth/callback`.
@@ -31,3 +34,11 @@ Import repository, isi env `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_
 - Alpha tidak dibuat otomatis. Di laporan, alpha = alpha tercatat + hari efektif tanpa catatan.
 - Siapa pun yang login Google bisa membuat sekolah baru di onboarding. Jika hanya untuk satu sekolah,
   matikan sign-up di Supabase setelah Admin pertama terdaftar, atau batasi dengan allowlist email.
+
+## Login siswa
+
+- **Klaim (data hasil import):** Admin mengimpor siswa, lalu membagikan *kode klaim* tiap siswa (lihat di Data Siswa atau
+  *Export kode klaim*). Siswa login Google, pilih "Saya siswa, punya kode klaim", isi NIS + kode.
+- **Daftar mandiri:** Admin membagikan *kode sekolah* (Pengaturan). Siswa memilih "daftar ke sekolah", mengisi kelas, NIS, nama.
+  Pendaftaran muncul di menu *Pendaftaran* dan harus disetujui Admin.
+- Siswa hanya melihat QR dan riwayat absensinya sendiri (dijaga oleh RLS). Percobaan kode salah dibatasi: 5 kali gagal = kunci 15 menit.

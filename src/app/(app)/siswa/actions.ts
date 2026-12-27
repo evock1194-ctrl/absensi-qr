@@ -134,3 +134,13 @@ export async function importStudents(formData: FormData) {
   revalidatePath(PATH);
   redirect(withMsg(PATH, "ok", `${list.length} siswa berhasil diimpor.`));
 }
+
+export async function unlinkStudent(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  if (!isUuid(id)) redirect(withMsg(PATH, "error", "Data tidak valid."));
+  const { error } = await supabase.rpc("unlink_student", { p_student: id });
+  if (error) redirect(withMsg(PATH, "error", "Gagal melepas akun siswa."));
+  revalidatePath(PATH);
+  redirect(withMsg(PATH, "ok", "Akun dilepas. Siswa bisa klaim ulang dengan kode klaim."));
+}

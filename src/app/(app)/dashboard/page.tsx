@@ -1,6 +1,7 @@
 import Form from "next/form";
 import { SubmitButton } from "@/components/submit-button";
-import { requireContext } from "@/lib/auth";
+import Link from "next/link";
+import { isAdmin, requireContext } from "@/lib/auth";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { btnPrimary, card, input, Notice, PageHeader, StatusBadge } from "@/components/ui";
 import type { ClassRow, DailyRow } from "@/lib/types";
@@ -10,7 +11,7 @@ import { StatusEditor } from "./status-editor";
 type SP = { date?: string; class?: string; q?: string; ok?: string; error?: string };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const { supabase, tenant } = await requireContext();
+  const { supabase, tenant, profile } = await requireContext();
   const sp = await searchParams;
 
   const today = todayIn(tenant.timezone);
@@ -18,10 +19,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const classId = isUuid(sp.class) ? sp.class : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
 
-  const [{ data: classes }, { data: daily, error }] = await Promise.all([
+  const [{ data: classes }, { data: daily, error }, pending] = await Promise.all([
     supabase.from("classes").select("id,name,academic_year").order("name"),
     supabase.rpc("daily_attendance", { p_date: date, p_class: classId }),
+    isAdmin(profile.role)
+      ? supabase.from("student_registrations").select("id", { count: "exact", head: true }).eq("status", "pending")
+      : Promise.resolve({ count: 0 }),
   ]);
+  const pendingCount = pending.count ?? 0;
 
   const all = (daily ?? []) as DailyRow[];
   const rows = q ? all.filter((r) => r.full_name.toLowerCase().includes(q) || r.nis.toLowerCase().includes(q)) : all;
@@ -47,6 +52,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {sp.ok && <Notice kind="success">{sp.ok}</Notice>}
       {(sp.error || error) && <Notice kind="error">{sp.error ?? "Gagal memuat data absensi."}</Notice>}
+
+      {pendingCount > 0 && (
+        <Link
+          href="/pendaftaran"
+          className="mb-4 block rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-800"
+        >
+          {pendingCount} pendaftaran siswa menunggu persetujuan. Tinjau sekarang →
+        </Link>
+      )}
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (

@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { Profile } from "@/lib/types";
-import { cancelInvite, inviteUser, updateTenant } from "./actions";
+import { cancelInvite, inviteUser, regenerateJoinCode, toggleRegistration, updateTenant } from "./actions";
 
 interface Invitation {
   id: string;
@@ -11,14 +11,14 @@ interface Invitation {
   role: string;
 }
 
-const ROLE_LABEL: Record<string, string> = { admin: "Admin", operator: "Operator", super_admin: "Super Admin" };
+const ROLE_LABEL: Record<string, string> = { admin: "Admin", operator: "Operator", super_admin: "Super Admin", siswa: "Siswa" };
 
 export default async function PengaturanPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { supabase, tenant } = await requireAdmin();
   const sp = await searchParams;
 
   const [{ data: members }, { data: invites }] = await Promise.all([
-    supabase.from("profiles").select("id,full_name,email,role").order("full_name"),
+    supabase.from("profiles").select("id,full_name,email,role").neq("role", "siswa").order("full_name"),
     supabase.from("invitations").select("id,email,role").order("created_at"),
   ]);
 
@@ -48,6 +48,37 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
           Scan setelah jam batas ({tenant.timezone}) dicatat sebagai Terlambat.
         </p>
       </form>
+
+      <section className={`${card} p-4`}>
+        <h2 className="mb-1 text-sm font-semibold text-slate-700">Pendaftaran siswa</h2>
+        <p className="mb-3 text-xs text-slate-500">
+          Bagikan kode ini ke siswa agar mereka bisa mendaftar sendiri di menu &quot;Saya siswa, daftar ke sekolah&quot;. Setiap pendaftaran tetap
+          perlu persetujuan Anda.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <code className="rounded-lg bg-slate-100 px-4 py-2 font-mono text-xl font-bold tracking-widest text-slate-900">
+            {tenant.join_code.slice(0, 4)}-{tenant.join_code.slice(4)}
+          </code>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tenant.registration_open ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}
+          >
+            {tenant.registration_open ? "Dibuka" : "Ditutup"}
+          </span>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <form action={toggleRegistration}>
+            <input type="hidden" name="open" value={String(!tenant.registration_open)} />
+            <SubmitButton className={`${btnPrimary} bg-slate-700 hover:bg-slate-800`}>
+              {tenant.registration_open ? "Tutup pendaftaran" : "Buka pendaftaran"}
+            </SubmitButton>
+          </form>
+          <form action={regenerateJoinCode}>
+            <SubmitButton confirmMessage="Buat kode sekolah baru? Kode lama langsung tidak berlaku." className={btnDanger}>
+              Buat kode baru
+            </SubmitButton>
+          </form>
+        </div>
+      </section>
 
       <section className={`${card} p-4`}>
         <h2 className="mb-3 text-sm font-semibold text-slate-700">Undang pengguna</h2>

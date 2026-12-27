@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
@@ -44,4 +45,24 @@ export async function cancelInvite(formData: FormData) {
   if (error) redirect(withMsg(PATH, "error", "Gagal membatalkan undangan."));
   revalidatePath(PATH);
   redirect(withMsg(PATH, "ok", "Undangan dibatalkan."));
+}
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export async function toggleRegistration(formData: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  const open = str(formData, "open") === "true";
+  const { error } = await supabase.from("tenants").update({ registration_open: open }).eq("id", profile.tenant_id!);
+  if (error) redirect(withMsg(PATH, "error", "Gagal mengubah pendaftaran."));
+  revalidatePath("/", "layout");
+  redirect(withMsg(PATH, "ok", open ? "Pendaftaran siswa dibuka." : "Pendaftaran siswa ditutup."));
+}
+
+export async function regenerateJoinCode() {
+  const { supabase, profile } = await requireAdmin();
+  const code = Array.from({ length: 8 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+  const { error } = await supabase.from("tenants").update({ join_code: code }).eq("id", profile.tenant_id!);
+  if (error) redirect(withMsg(PATH, "error", "Gagal membuat kode baru. Coba lagi."));
+  revalidatePath("/", "layout");
+  redirect(withMsg(PATH, "ok", "Kode sekolah baru dibuat. Kode lama tidak berlaku lagi."));
 }
