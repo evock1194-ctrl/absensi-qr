@@ -13,11 +13,13 @@ export interface LandingUser {
   /** Tujuan tombol utama sesuai peran (dashboard, kartu saya, panel super admin, dst). */
   href: string;
   label: string;
+  /** Label singkat untuk navbar agar tidak sesak. */
+  short: string;
 }
 
 function UserChip({ user }: { user: LandingUser }) {
   return (
-    <span className="flex items-center gap-2 rounded-full border border-white/70 bg-white/80 py-1 pl-1 pr-3 text-sm font-semibold text-slate-700 shadow-sm">
+    <span className="flex min-w-0 items-center gap-2 rounded-full border border-white/70 bg-white/80 py-1 pl-1 pr-1 text-sm font-semibold text-slate-700 shadow-sm xl:pr-3">
       <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-xs font-bold text-indigo-600">
         {user.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -26,15 +28,15 @@ function UserChip({ user }: { user: LandingUser }) {
           user.name.slice(0, 1).toUpperCase()
         )}
       </span>
-      <span className="max-w-[140px] truncate">{user.name}</span>
+      <span className="hidden max-w-[140px] truncate xl:inline">{user.name}</span>
     </span>
   );
 }
 
 function SignOutButton({ className = "" }: { className?: string }) {
   return (
-    <form action="/auth/signout" method="post">
-      <button type="submit" title="Keluar" aria-label="Keluar" className={`rounded-xl p-2 text-slate-500 transition hover:bg-white hover:text-rose-600 ${className}`}>
+    <form action="/auth/signout" method="post" className="flex">
+      <button type="submit" title="Keluar" aria-label="Keluar" className={`flex items-center justify-center rounded-xl p-2 text-slate-500 transition hover:bg-white hover:text-rose-600 ${className}`}>
         <LogOut size={18} />
       </button>
     </form>
@@ -77,20 +79,20 @@ function Navbar({ user }: { user: LandingUser | null }) {
           </span>
           QR-Hadir
         </Link>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex xl:gap-8">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="transition hover:text-indigo-600">{n.label}</a>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
           {user ? (
             <>
               <UserChip user={user} />
               <Link
                 href={user.href}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
+                className="whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
               >
-                {user.label}
+                {user.short}
               </Link>
               <SignOutButton />
             </>
@@ -107,7 +109,7 @@ function Navbar({ user }: { user: LandingUser | null }) {
           )}
         </div>
         <button
-          className="rounded-lg p-2 text-slate-700 md:hidden"
+          className="rounded-lg p-2 text-slate-700 lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Tutup menu" : "Buka menu"}
           aria-expanded={open}
@@ -116,7 +118,7 @@ function Navbar({ user }: { user: LandingUser | null }) {
         </button>
       </div>
       {open && (
-        <div className="space-y-1 border-t border-slate-100 px-4 pb-4 pt-2 md:hidden">
+        <div className="space-y-1 border-t border-slate-100 px-4 pb-4 pt-2 lg:hidden">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50">
               {n.label}
@@ -124,10 +126,12 @@ function Navbar({ user }: { user: LandingUser | null }) {
           ))}
           {user ? (
             <div className="space-y-2 pt-2">
-              <UserChip user={user} />
+              <p className="px-1 text-xs text-slate-500">
+                Masuk sebagai <strong className="text-slate-700">{user.name}</strong>
+              </p>
               <div className="flex gap-2">
-                <Link href={user.href} className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">{user.label}</Link>
-                <SignOutButton className="border border-slate-200 bg-white" />
+                <Link href={user.href} className="flex flex-1 items-center justify-center rounded-xl bg-indigo-600 py-2.5 text-center text-sm font-semibold text-white">{user.label}</Link>
+                <SignOutButton className="h-full border border-slate-200 bg-white px-3" />
               </div>
             </div>
           ) : (
@@ -262,16 +266,18 @@ function Hero({ user }: { user: LandingUser | null }) {
           <motion.div variants={item} className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
             {user ? (
               <>
-                <Link
-                  href={user.href}
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
-                >
-                  {user.label}
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                </Link>
-                <p className="self-center text-sm text-slate-500">
-                  Masuk sebagai <strong className="text-slate-700">{user.email}</strong>
-                </p>
+                <div className="flex flex-col items-stretch gap-2 sm:items-center lg:items-start">
+                  <Link
+                    href={user.href}
+                    className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
+                  >
+                    {user.label}
+                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                  </Link>
+                  <p className="break-all text-center text-xs text-slate-500 lg:text-left">
+                    Masuk sebagai <strong className="text-slate-700">{user.email}</strong>
+                  </p>
+                </div>
               </>
             ) : (
               <>
