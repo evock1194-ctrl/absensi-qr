@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { Landing } from "@/components/landing";
 
 export default function Home() {
-  redirect("/dashboard");
+  // Pengguna yang sudah login dialihkan ke /dashboard oleh proxy.ts.
+  return <Landing />;
 }
