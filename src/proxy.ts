@@ -25,10 +25,10 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // getUser() memvalidasi token ke server Supabase (bukan sekadar membaca cookie).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() memverifikasi tanda tangan JWT secara lokal dan me-refresh sesi bila perlu.
+  // Jauh lebih cepat daripada getUser() yang memanggil server Auth di setiap request.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
 
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

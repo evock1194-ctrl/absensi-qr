@@ -14,20 +14,17 @@ export interface AppContext {
 /** Konteks user saat ini (di-cache per request). Null jika belum login. */
 export const getContext = cache(async (): Promise<AppContext | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims memverifikasi JWT secara lokal (kunci publik di-cache), tanpa round-trip ke Auth server.
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return null;
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (!profile) return null; // user login tapi baris profiles tidak ada / tabel belum dibuat
+  // Satu query: profil + sekolah (join), bukan dua round-trip berurutan.
+  const { data: row } = await supabase.from("profiles").select("*, tenants(*)").eq("id", userId).maybeSingle();
+  if (!row) return null; // user login tapi baris profiles tidak ada / tidak bisa dibaca
 
-  let tenant: Tenant | null = null;
-  if (profile.tenant_id) {
-    const { data } = await supabase.from("tenants").select("*").eq("id", profile.tenant_id).maybeSingle();
-    tenant = data as Tenant | null;
-  }
-  return { supabase, userId: user.id, profile: profile as Profile, tenant };
+  const { tenants, ...profile } = row as Profile & { tenants: Tenant | null };
+  return { supabase, userId, profile: profile as Profile, tenant: tenants ?? null };
 });
 
 /** Halaman yang butuh login + sudah punya sekolah. */

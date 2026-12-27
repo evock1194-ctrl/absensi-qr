@@ -40,7 +40,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="mx-auto max-w-6xl">
-      {date === today && <AutoRefresh seconds={15} />}
+      {date === today && <AutoRefresh seconds={30} />}
       <PageHeader title="Dashboard Absensi" subtitle={formatDateLong(date)} />
 
       {sp.ok && <Notice kind="success">{sp.ok}</Notice>}
