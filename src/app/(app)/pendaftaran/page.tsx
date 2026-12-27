@@ -1,20 +1,20 @@
 import { Check, X } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/submit-button";
 import { btnDanger, btnPrimary, card, input, Notice, PageHeader } from "@/components/ui";
 import type { RegistrationRow } from "@/lib/types";
 import { reviewRegistration } from "./actions";
 
 export default async function PendaftaranPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const { supabase } = await requireAdmin();
   const sp = await searchParams;
-
-  const { data } = await supabase
+  const supabase = await createClient();
+  const [, { data }] = await Promise.all([requireAdmin(), supabase
     .from("student_registrations")
     .select("id,class_id,nis,full_name,email,account_name,status,note,created_at,classes(name,academic_year)")
     .eq("status", "pending")
     .order("created_at")
-    .limit(200);
+    .limit(200)]);
   const rows = (data ?? []) as unknown as RegistrationRow[];
 
   // Tandai NIS yang cocok dengan data impor (belum punya akun) atau sudah dipakai akun lain.

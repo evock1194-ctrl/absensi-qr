@@ -1,19 +1,21 @@
 import { SubmitButton } from "@/components/submit-button";
 import { Pencil, Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { Popover } from "@/components/popover";
 import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow } from "@/lib/types";
 import { addClass, addClassesBulk, deleteClass, updateClass } from "./actions";
 
 export default async function KelasPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const { supabase } = await requireAdmin();
   const sp = await searchParams;
-
-  const { data } = await supabase
+  // Cek hak akses dan query data berjalan bersamaan (RLS tetap membatasi data per sekolah).
+  const supabase = await createClient();
+  const [, { data }] = await Promise.all([requireAdmin(), supabase
     .from("classes")
     .select("id,name,academic_year,students(count)")
     .order("academic_year", { ascending: false })
-    .order("name");
+    .order("name")]);
   const classes = (data ?? []) as unknown as (ClassRow & { students: { count: number }[] })[];
 
   const now = new Date().getFullYear();
@@ -84,19 +86,14 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <details className="relative">
-                <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
-                  <Pencil size={14} /> Ubah
-                </summary>
-                <form action={updateClass} className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+              <Popover label={<><Pencil size={14} /> Ubah</>} width="w-64">
+                <form action={updateClass} className="space-y-2">
                   <input type="hidden" name="id" value={c.id} />
                   <input name="name" defaultValue={c.name} required maxLength={100} className={input} aria-label="Nama kelas" />
                   <input name="academic_year" defaultValue={c.academic_year} required pattern="\d{4}/\d{4}" className={input} aria-label="Tahun ajaran" />
-                  <SubmitButton className={`${btnPrimary} w-full`}>
-                    Simpan
-                  </SubmitButton>
+                  <SubmitButton className={`${btnPrimary} w-full`}>Simpan</SubmitButton>
                 </form>
-              </details>
+              </Popover>
               <form action={deleteClass}>
                 <input type="hidden" name="id" value={c.id} />
                 <SubmitButton confirmMessage={`Hapus kelas ${c.name}?`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${c.name}`}>

@@ -8,6 +8,7 @@ import { btnPrimary, card, input, Notice, PageHeader, StatusBadge } from "@/comp
 import type { ClassRow, DailyRow } from "@/lib/types";
 import { formatDateLong, formatTime, isDate, isUuid, todayIn } from "@/lib/utils";
 import { resetDayAttendance } from "./actions";
+import { StatCards, type StatTone } from "./stat-cards";
 import { StatusEditor } from "./status-editor";
 
 type SP = { date?: string; class?: string; q?: string; n?: string; ok?: string; error?: string };
@@ -40,12 +41,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const limit = Math.min(1000, Math.max(100, Number.parseInt(sp.n ?? "", 10) || 100));
   const shown = rows.slice(0, limit);
   const count = (pred: (r: DailyRow) => boolean) => all.filter(pred).length;
-  const stats = [
-    { label: "Hadir", value: count((r) => r.status === "hadir"), cls: "text-emerald-600" },
-    { label: "Terlambat", value: count((r) => r.status === "terlambat"), cls: "text-orange-600" },
-    { label: "Izin", value: count((r) => r.status === "izin"), cls: "text-amber-600" },
-    { label: "Sakit", value: count((r) => r.status === "sakit"), cls: "text-amber-600" },
-    { label: "Belum / Alpha", value: count((r) => r.status === null || r.status === "alpha"), cls: "text-rose-600" },
+  const stats: { label: string; value: number; tone: StatTone }[] = [
+    { label: "Hadir", value: count((r) => r.status === "hadir"), tone: "hadir" },
+    { label: "Terlambat", value: count((r) => r.status === "terlambat"), tone: "terlambat" },
+    { label: "Izin", value: count((r) => r.status === "izin"), tone: "izin" },
+    { label: "Sakit", value: count((r) => r.status === "sakit"), tone: "sakit" },
+    { label: "Belum / Alpha", value: count((r) => r.status === null || r.status === "alpha"), tone: "belum" },
   ];
 
   const backParams = new URLSearchParams({ date });
@@ -64,7 +65,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {pendingLeaveCount > 0 && (
         <Link
           href="/pengajuan-izin"
-          className="mb-4 block rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800"
+          className="mb-4 block rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800"
         >
           {pendingLeaveCount} pengajuan izin/sakit menunggu persetujuan. Tinjau sekarang →
         </Link>
@@ -73,20 +74,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {pendingCount > 0 && (
         <Link
           href="/pendaftaran"
-          className="mb-4 block rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-800"
+          className="mb-4 block rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-800"
         >
           {pendingCount} pendaftaran siswa menunggu persetujuan. Tinjau sekarang →
         </Link>
       )}
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {stats.map((s) => (
-          <div key={s.label} className={`${card} p-4`}>
-            <p className="text-xs font-medium text-slate-500">{s.label}</p>
-            <p className={`mt-1 text-3xl font-bold ${s.cls}`}>{s.value}</p>
-          </div>
-        ))}
-      </div>
+      <StatCards stats={stats} total={all.length} />
 
       <Form action="/dashboard" className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[160px_1fr_1fr_auto]`}>
         <input type="date" name="date" defaultValue={date} className={input} aria-label="Tanggal" />
@@ -153,7 +147,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* Tablet/Desktop: tabel */}
       <div className={`${card} hidden overflow-x-auto md:block`}>
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-slate-100 bg-indigo-50/60 text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">NIS</th>
               <th className="px-4 py-3">Nama Siswa</th>
@@ -166,7 +160,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </thead>
           <tbody className="divide-y divide-slate-100">
             {shown.map((r) => (
-              <tr key={r.student_id}>
+              <tr key={r.student_id} className="transition-colors hover:bg-indigo-50/40">
                 <td className="px-4 py-3 text-slate-600">{r.nis}</td>
                 <td className="px-4 py-3 font-medium text-slate-900">{r.full_name}</td>
                 <td className="px-4 py-3 text-slate-600">{r.class_name}</td>

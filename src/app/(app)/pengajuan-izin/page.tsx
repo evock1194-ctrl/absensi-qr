@@ -1,5 +1,6 @@
 import { Check, FileText, X } from "lucide-react";
 import { requireContext } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/submit-button";
 import { btnDanger, btnPrimary, card, input, Notice, PageHeader } from "@/components/ui";
 import { LEAVE_BUCKET, LEAVE_LABEL, LEAVE_STATUS, type LeaveRow } from "@/lib/leave";
@@ -14,10 +15,10 @@ function Period({ r }: { r: LeaveRow }) {
 }
 
 export default async function PengajuanIzinPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const { supabase } = await requireContext();
   const sp = await searchParams;
-
-  const [{ data: pendingData }, { data: doneData }] = await Promise.all([
+  const supabase = await createClient();
+  const [, { data: pendingData }, { data: doneData }] = await Promise.all([
+    requireContext(),
     supabase.from("leave_requests").select(SELECT).eq("status", "pending").order("created_at").limit(100),
     supabase.from("leave_requests").select(SELECT).in("status", ["approved", "rejected"]).order("reviewed_at", { ascending: false }).limit(15),
   ]);

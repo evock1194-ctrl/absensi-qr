@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { requireSuperAdmin } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { isExpired } from "@/lib/presence";
 import { getBaseUrl, inviteUrl } from "@/lib/invite";
 import { isUuid } from "@/lib/utils";
@@ -39,8 +40,9 @@ export default async function SchoolPage({
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const sp = await searchParams;
-  const { supabase } = await requireSuperAdmin();
-  const [{ data: school }, { data: members }, { data: invites }, base] = await Promise.all([
+  const supabase = await createClient();
+  const [, { data: school }, { data: members }, { data: invites }, base] = await Promise.all([
+    requireSuperAdmin(),
     supabase.from("tenants").select("id,name").eq("id", id).maybeSingle(),
     supabase
       .from("profiles")

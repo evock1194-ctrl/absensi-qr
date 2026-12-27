@@ -3,7 +3,8 @@ import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { KeyRound, Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
 import { isAdmin, requireContext } from "@/lib/auth";
-import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
+import { Popover } from "@/components/popover";
+import { btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow, StudentRow } from "@/lib/types";
 import { signPhotoUrls } from "@/lib/photos";
 import { isUuid } from "@/lib/utils";
@@ -167,15 +168,12 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
               </div>
             </div>
             {admin && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Link href={`/siswa/kartu?student=${s.id}`} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+              <div className="flex items-center gap-1.5">
+                <Link href={`/siswa/kartu?student=${s.id}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
                   <QrCode size={14} /> Kartu
                 </Link>
-                <details className="relative">
-                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
-                    <Pencil size={14} /> Ubah
-                  </summary>
-                  <form action={updateStudent} className="absolute right-0 z-10 mt-1 w-72 space-y-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                <Popover label={<><Pencil size={14} /> Kelola</>} width="w-72">
+                  <form action={updateStudent} className="space-y-2">
                     <input type="hidden" name="id" value={s.id} />
                     <input name="nis" defaultValue={s.nis} required maxLength={30} className={input} aria-label="NIS" />
                     <input name="full_name" defaultValue={s.full_name} required maxLength={150} className={input} aria-label="Nama" />
@@ -186,38 +184,41 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
                         </option>
                       ))}
                     </select>
-                    <SubmitButton className={`${btnPrimary} w-full`}>
-                      Simpan
-                    </SubmitButton>
+                    <SubmitButton className={`${btnPrimary} w-full`}>Simpan</SubmitButton>
                   </form>
-                </details>
-                {s.user_id && (
-                  <form action={unlinkStudent}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <SubmitButton confirmMessage={`Lepas akun Google dari ${s.full_name}?`} className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-                      Lepas akun
-                    </SubmitButton>
-                  </form>
-                )}
-                <form action={toggleStudent}>
-                  <input type="hidden" name="id" value={s.id} />
-                  <input type="hidden" name="active" value={String(!s.is_active)} />
-                  <SubmitButton className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-                    {s.is_active ? "Nonaktifkan" : "Aktifkan"}
-                  </SubmitButton>
-                </form>
-                <form action={resetQr}>
-                  <input type="hidden" name="id" value={s.id} />
-                  <SubmitButton confirmMessage="Buat QR baru? Kartu lama tidak akan berlaku lagi." className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">
-                    <RotateCcw size={14} /> Reset QR
-                  </SubmitButton>
-                </form>
-                <form action={deleteStudent}>
-                  <input type="hidden" name="id" value={s.id} />
-                  <SubmitButton confirmMessage={`Hapus ${s.full_name} beserta seluruh riwayat absensinya? Gunakan "Nonaktifkan" jika hanya ingin menyembunyikan.`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${s.full_name}`}>
-                    <Trash2 size={14} />
-                  </SubmitButton>
-                </form>
+                  <div className="grid gap-1 border-t border-slate-100 pt-2">
+                    {s.user_id && (
+                      <form action={unlinkStudent}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <SubmitButton confirmMessage={`Lepas akun Google dari ${s.full_name}?`} className="w-full rounded-lg px-2 py-1.5 text-left text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                          Lepas akun Google
+                        </SubmitButton>
+                      </form>
+                    )}
+                    <form action={toggleStudent}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="active" value={String(!s.is_active)} />
+                      <SubmitButton className="w-full rounded-lg px-2 py-1.5 text-left text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                        {s.is_active ? "Nonaktifkan" : "Aktifkan"}
+                      </SubmitButton>
+                    </form>
+                    <form action={resetQr}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <SubmitButton confirmMessage="Buat QR baru? Kartu lama tidak akan berlaku lagi." className="inline-flex w-full items-center justify-start gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">
+                        <RotateCcw size={14} /> Reset QR
+                      </SubmitButton>
+                    </form>
+                    <form action={deleteStudent}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <SubmitButton
+                        confirmMessage={`Hapus ${s.full_name} beserta seluruh riwayat absensinya? Gunakan "Nonaktifkan" jika hanya ingin menyembunyikan.`}
+                        className="inline-flex w-full items-center justify-start gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 size={14} /> Hapus siswa
+                      </SubmitButton>
+                    </form>
+                  </div>
+                </Popover>
               </div>
             )}
           </li>

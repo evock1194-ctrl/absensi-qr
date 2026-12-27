@@ -35,6 +35,11 @@ html {
   from { width: 0%; }
   to { width: var(--fill, 98%); }
 }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise { animation: rise 0.4s ease-out backwards; }
 .animate-laser { animation: laser-scan 2.2s ease-in-out infinite; }
 .animate-float { animation: float-y 4s ease-in-out infinite; }
 .animate-fill { animation: fill-bar 1.2s ease-out forwards; }
@@ -46,6 +51,6 @@ html {
   mask-image: linear-gradient(to left, black, transparent 70%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-laser, .animate-float, .animate-fill { animation: none; }
+  .animate-laser, .animate-float, .animate-fill, .animate-rise { animation: none; }
   .animate-fill { width: var(--fill, 98%); }
 }

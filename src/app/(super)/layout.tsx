@@ -7,11 +7,14 @@ import { SubmitButton } from "@/components/submit-button";
 export default async function SuperLayout({ children }: { children: React.ReactNode }) {
   const { profile } = await requireSuperAdmin();
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div className="relative min-h-dvh overflow-x-hidden bg-gradient-to-b from-white via-indigo-50/50 to-violet-100/60">
+      <div className="bg-grid-fade pointer-events-none absolute inset-x-0 top-0 h-96" />
+      <div className="pointer-events-none absolute -left-24 top-32 h-72 w-72 rounded-full bg-violet-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-[28rem] h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl" />
+      <header className="sticky top-0 z-20 border-b border-white/60 bg-white/75 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
           <Link href="/super" className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30">
               <QrCode size={18} />
             </span>
             <span>QR-Hadir</span>
@@ -27,7 +30,7 @@ export default async function SuperLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="relative mx-auto max-w-5xl px-4 py-6"><div className="animate-rise">{children}</div></main>
     </div>
   );
 }
