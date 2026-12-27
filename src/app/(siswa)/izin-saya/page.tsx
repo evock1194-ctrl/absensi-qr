@@ -1,7 +1,7 @@
 import { FileText } from "lucide-react";
 import { requireStudent } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { card, Notice } from "@/components/ui";
+import { cardGlass, Notice } from "@/components/ui";
 import { LEAVE_BUCKET, LEAVE_LABEL, LEAVE_STATUS, type LeaveRow } from "@/lib/leave";
 import { signPhotoUrls } from "@/lib/photos";
 import { formatDateLong, todayIn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export default async function IzinSayaPage({ searchParams }: { searchParams: Pro
 
       <LeaveForm tenantId={tenant.id} studentId={me.id} today={today} minDate={addDays(today, -3)} maxDate={addDays(today, 60)} />
 
-      <div className={card}>
+      <div className={cardGlass}>
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-700">Pengajuan saya</h2>
         <ul className="divide-y divide-slate-100">
           {rows.map((r) => {

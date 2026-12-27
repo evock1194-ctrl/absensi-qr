@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resizeToSquareJpeg } from "@/lib/image";
-import { btnPrimary, btnSecondary, card, input, label, Notice } from "@/components/ui";
+import { btnPrimary, btnSecondary, cardGlass, input, label, Notice } from "@/components/ui";
 import { saveProfile } from "./actions";
 
 const BUCKET = "student-photos";
@@ -93,7 +93,7 @@ export function ProfileForm({ tenantId, studentId, nis, className, initial, phot
     <form onSubmit={onSubmit} className="space-y-4">
       {msg && <Notice kind={msg.kind === "ok" ? "success" : "error"}>{msg.text}</Notice>}
 
-      <div className={`${card} flex flex-col items-center gap-3 p-5`}>
+      <div className={`${cardGlass} flex flex-col items-center gap-3 p-5`}>
         <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-slate-100 ring-4 ring-indigo-100">
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -116,7 +116,7 @@ export function ProfileForm({ tenantId, studentId, nis, className, initial, phot
         <p className="text-center text-xs text-slate-500">Foto wajah yang jelas membantu petugas mencocokkan saat absen. Otomatis dipotong persegi dan dikecilkan.</p>
       </div>
 
-      <div className={`${card} space-y-4 p-5`}>
+      <div className={`${cardGlass} space-y-4 p-5`}>
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
             <p className={label}>NIS / NISN</p>

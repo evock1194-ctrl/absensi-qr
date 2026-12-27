@@ -8,6 +8,7 @@ export const btnDanger = `${btn} border border-rose-200 bg-white text-rose-600 h
 export const input =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
 export const card = "rounded-xl border border-slate-200 bg-white shadow-sm";
+export const cardGlass = "rounded-3xl border border-white/70 bg-white/80 shadow-xl shadow-indigo-900/5 backdrop-blur-md";
 export const label = "mb-1 block text-xs font-semibold text-slate-600";
 
 const STATUS_STYLE: Record<AttendanceStatus | "belum", { text: string; cls: string }> = {

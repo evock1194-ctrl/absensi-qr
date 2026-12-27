@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { KeyRound, School, UserPlus } from "lucide-react";
 import { requireNoTenant } from "@/lib/auth";
@@ -27,6 +28,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (claimed === true) redirect("/dashboard");
   const reg = ((regs ?? []) as Reg[])[0];
   const sp = await searchParams;
+  const role = (await cookies()).get("qh_role")?.value;
+  const showStudent = role !== "staf";
+  const showStaff = role !== "siswa";
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-4">
@@ -34,7 +38,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         <div className={`${card} p-6`}>
           <h1 className="text-xl font-bold text-slate-900">Selamat datang, {ctx.profile.full_name ?? ctx.profile.email}</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Akun <strong>{ctx.profile.email}</strong> belum terhubung ke sekolah. Pilih salah satu:
+            Akun <strong>{ctx.profile.email}</strong> belum terhubung ke sekolah. {showStudent ? "Pilih salah satu:" : "Gunakan link undangan dari pengelola sekolah:"}
           </p>
           {sp.ok && <div className="mt-4"><Notice kind="success">{sp.ok}</Notice></div>}
           {sp.error && <div className="mt-4"><Notice kind="error">{sp.error}</Notice></div>}
@@ -52,13 +56,16 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         </div>
 
         <div className={`${card} divide-y divide-slate-100`}>
-          <Link href="/gabung/klaim" className="flex items-center gap-3 p-4 hover:bg-slate-50">
+          {showStudent && (
+            <Link href="/gabung/klaim" className="flex items-center gap-3 p-4 hover:bg-slate-50">
             <KeyRound className="shrink-0 text-indigo-600" />
             <span>
               <span className="block text-sm font-semibold text-slate-900">Saya siswa, punya kode klaim</span>
               <span className="block text-xs text-slate-500">Data saya sudah dimasukkan sekolah. Klaim dengan NIS dan kode dari Admin.</span>
             </span>
           </Link>
+          )}
+          {showStudent && (
           <Link href="/gabung/daftar" className="flex items-center gap-3 p-4 hover:bg-slate-50">
             <UserPlus className="shrink-0 text-indigo-600" />
             <span>
@@ -66,6 +73,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
               <span className="block text-xs text-slate-500">Pakai kode sekolah. Perlu persetujuan Admin.</span>
             </span>
           </Link>
+          )}
+          {showStaff && (
           <div className="flex items-center gap-3 p-4">
             <School className="shrink-0 text-indigo-600" />
             <span>
@@ -75,6 +84,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
               </span>
             </span>
           </div>
+          )}
         </div>
 
         <div className="flex gap-2">

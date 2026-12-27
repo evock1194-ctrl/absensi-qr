@@ -1,3 +1,5 @@
+"use client";
+import { motion } from "framer-motion";
 import type { AttendanceStatus } from "@/lib/types";
 
 const DOT: Record<AttendanceStatus, string> = {
@@ -39,15 +41,19 @@ export function AttendanceCalendar({
           const date = `${month}-${String(d).padStart(2, "0")}`;
           const status = statusByDate[date];
           return (
-            <span
+            <motion.span
               key={date}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 + d * 0.012, type: "spring", stiffness: 300, damping: 20 }}
+              whileHover={{ scale: 1.15 }}
               title={status ? `${date}: ${status}` : date}
               className={`flex aspect-square items-center justify-center rounded-lg text-xs font-medium ${
-                status ? DOT[status] : "bg-slate-50 text-slate-500"
+                status ? `${DOT[status]} shadow-sm` : "bg-white/70 text-slate-500"
               } ${date === today ? "ring-2 ring-indigo-500 ring-offset-1" : ""}`}
             >
               {d}
-            </span>
+            </motion.span>
           );
         })}
       </div>

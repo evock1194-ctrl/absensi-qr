@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { btnPrimary, input } from "@/components/ui";
@@ -17,11 +19,19 @@ export function StatusEditor({
   back: string;
   canReset?: boolean;
 }) {
+  // Formulir baru dirender saat dibuka: ratusan baris tidak lagi membawa ratusan form ke halaman.
+  const [open, setOpen] = useState(false);
   return (
-    <details className="relative">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+      >
         <Pencil size={13} /> Ubah
-      </summary>
+      </button>
+      {open && (
       <div className="absolute right-0 z-10 mt-1 w-60 space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-left shadow-lg">
         <form action={setStatus} className="space-y-2">
           <input type="hidden" name="student_id" value={row.student_id} />
@@ -51,6 +61,7 @@ export function StatusEditor({
           </form>
         )}
       </div>
-    </details>
+      )}
+    </div>
   );
 }

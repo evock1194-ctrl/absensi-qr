@@ -28,5 +28,11 @@ export async function GET(request: NextRequest) {
   const res = NextResponse.redirect(`${origin}${target}`);
   res.cookies.delete("qh_intent");
   res.cookies.delete("qh_next");
+  // Diingat agar halaman onboarding hanya menampilkan pilihan yang sesuai dengan pintu masuk yang dipilih.
+  if (intent === "siswa" || intent === "staf") {
+    res.cookies.set("qh_role", intent, { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true });
+  } else {
+    res.cookies.delete("qh_role");
+  }
   return res;
 }

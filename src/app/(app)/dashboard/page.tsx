@@ -2,6 +2,7 @@ import Form from "next/form";
 import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { isAdmin, requireContext } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { btnPrimary, card, input, Notice, PageHeader, StatusBadge } from "@/components/ui";
 import type { ClassRow, DailyRow } from "@/lib/types";
@@ -9,33 +10,35 @@ import { formatDateLong, formatTime, isDate, isUuid, todayIn } from "@/lib/utils
 import { resetDayAttendance } from "./actions";
 import { StatusEditor } from "./status-editor";
 
-type SP = { date?: string; class?: string; q?: string; ok?: string; error?: string };
+type SP = { date?: string; class?: string; q?: string; n?: string; ok?: string; error?: string };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const { supabase, tenant, profile } = await requireContext();
   const sp = await searchParams;
-
-  const today = todayIn(tenant.timezone);
-  const date = isDate(sp.date) ? sp.date : today;
+  const dateArg = isDate(sp.date) ? sp.date : null;
   const classId = isUuid(sp.class) ? sp.class : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
-
-  const [{ data: classes }, { data: daily, error }, pending, pendingLeave] = await Promise.all([
+  // Semua query dijalankan bersamaan dengan pemuatan profil/sekolah (RLS yang memfilter tenant,
+  // dan p_date NULL = hari ini di zona waktu sekolah), jadi hanya satu round-trip ke database.
+  const supabase = await createClient();
+  const [{ tenant, profile }, { data: classes }, { data: daily, error }, pending, pendingLeave] = await Promise.all([
+    requireContext(),
     supabase.from("classes").select("id,name,academic_year").order("name"),
-    supabase.rpc("daily_attendance", { p_date: date, p_class: classId }),
-    isAdmin(profile.role)
-      ? supabase.from("student_registrations").select("id", { count: "exact", head: true }).eq("status", "pending")
-      : Promise.resolve({ count: 0 }),
+    supabase.rpc("daily_attendance", { p_date: dateArg, p_class: classId }),
+    supabase.from("student_registrations").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
+  const today = todayIn(tenant.timezone);
+  const date = dateArg ?? today;
   const pendingLeaveCount = pendingLeave.count ?? 0;
-  const pendingCount = pending.count ?? 0;
+  const pendingCount = isAdmin(profile.role) ? (pending.count ?? 0) : 0;
   const canReset = isAdmin(profile.role);
   const className = classId ? ((classes ?? []) as ClassRow[]).find((c) => c.id === classId)?.name : null;
 
   const all = (daily ?? []) as DailyRow[];
   const rows = q ? all.filter((r) => r.full_name.toLowerCase().includes(q) || r.nis.toLowerCase().includes(q)) : all;
 
+  const limit = Math.min(1000, Math.max(100, Number.parseInt(sp.n ?? "", 10) || 100));
+  const shown = rows.slice(0, limit);
   const count = (pred: (r: DailyRow) => boolean) => all.filter(pred).length;
   const stats = [
     { label: "Hadir", value: count((r) => r.status === "hadir"), cls: "text-emerald-600" },
@@ -129,7 +132,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* Mobile: kartu */}
       <ul className="space-y-2 md:hidden">
-        {rows.map((r) => (
+        {shown.map((r) => (
           <li key={r.student_id} className={`${card} flex items-center justify-between gap-3 p-3`}>
             <div className="min-w-0">
               <p className="truncate font-semibold text-slate-900">{r.full_name}</p>
@@ -162,7 +165,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.map((r) => (
+            {shown.map((r) => (
               <tr key={r.student_id}>
                 <td className="px-4 py-3 text-slate-600">{r.nis}</td>
                 <td className="px-4 py-3 font-medium text-slate-900">{r.full_name}</td>
@@ -188,6 +191,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </tbody>
         </table>
       </div>
+      {rows.length > shown.length && (
+        <div className="mt-4 text-center">
+          <Link
+            href={`/dashboard?${new URLSearchParams({ ...Object.fromEntries(backParams), n: String(limit + 100) }).toString()}`}
+            className="inline-block rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Tampilkan lebih banyak ({shown.length} dari {rows.length})
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { FileText, Loader2, Paperclip, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resizeMaxJpeg } from "@/lib/image";
 import { LEAVE_BUCKET, LEAVE_OPTIONS, MAX_DOC_BYTES, type LeaveCategory } from "@/lib/leave";
-import { btnPrimary, card, input, label, Notice } from "@/components/ui";
+import { btnPrimary, cardGlass, input, label, Notice } from "@/components/ui";
 import { submitLeave } from "./actions";
 
 interface Props {
@@ -96,7 +96,7 @@ export function LeaveForm({ tenantId, studentId, today, minDate, maxDate }: Prop
   }
 
   return (
-    <form onSubmit={onSubmit} className={`${card} space-y-4 p-4`}>
+    <form onSubmit={onSubmit} className={`${cardGlass} space-y-4 p-4`}>
       <h2 className="text-sm font-semibold text-slate-800">Ajukan izin / sakit</h2>
       {msg && <Notice kind={msg.kind === "ok" ? "success" : "error"}>{msg.text}</Notice>}
 
