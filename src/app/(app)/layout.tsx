@@ -19,6 +19,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/dashboard", label: "Home", icon: "dashboard" },
     { href: "/scan", label: "Scan", icon: "scan" },
     { href: "/siswa", label: "Siswa", icon: "siswa" },
+  ];
+  // Muncul di lembar "Menu" (titik tiga) pada mobile.
+  const more: NavItem[] = [
+    ...(admin ? ([{ href: "/kelas", label: "Data Kelas", icon: "kelas" }] as NavItem[]) : []),
+    { href: "/laporan", label: "Laporan", icon: "laporan" },
+    ...(admin ? ([{ href: "/pengaturan", label: "Pengaturan", icon: "pengaturan" }] as NavItem[]) : []),
     { href: "/akun", label: "Akun", icon: "akun" },
   ];
 
@@ -45,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
 
       <main className="px-4 pb-24 pt-5 md:ml-20 md:px-6 md:pb-8 lg:ml-[260px] lg:px-8 print:m-0 print:p-0">{children}</main>
-      <BottomNav items={bottom} />
+      <BottomNav items={bottom} more={more} />
     </div>
   );
 }
