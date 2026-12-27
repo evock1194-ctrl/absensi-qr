@@ -3,7 +3,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow } from "@/lib/types";
-import { addClass, deleteClass, updateClass } from "./actions";
+import { addClass, addClassesBulk, deleteClass, updateClass } from "./actions";
 
 export default async function KelasPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { supabase } = await requireAdmin();
@@ -42,6 +42,37 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
           Tambah
         </SubmitButton>
       </form>
+
+      <details className={`${card} mb-5`}>
+        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-indigo-600">+ Tambah banyak kelas sekaligus</summary>
+        <form action={addClassesBulk} className="grid gap-3 border-t border-slate-100 p-4">
+          <div>
+            <label htmlFor="names" className={label}>
+              Daftar kelas (satu per baris)
+            </label>
+            <textarea
+              id="names"
+              name="names"
+              required
+              rows={6}
+              maxLength={10000}
+              placeholder={"X IPA {1-5}\nX IPS {1-3}\nXI IPA 1; 2025/2026"}
+              className={`${input} font-mono`}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Pola <code className="rounded bg-slate-100 px-1">{"{1-5}"}</code> membuat kelas bernomor 1 sampai 5. Tambahkan{" "}
+              <code className="rounded bg-slate-100 px-1">; 2025/2026</code> di akhir baris untuk tahun ajaran berbeda. Kelas yang sudah ada dilewati.
+            </p>
+          </div>
+          <div className="sm:max-w-[200px]">
+            <label htmlFor="bulk_year" className={label}>
+              Tahun ajaran (default)
+            </label>
+            <input id="bulk_year" name="academic_year" required defaultValue={defaultYear} pattern="\d{4}/\d{4}" className={input} />
+          </div>
+          <SubmitButton className={`${btnPrimary} sm:w-fit`}>Tambah semua</SubmitButton>
+        </form>
+      </details>
 
       <ul className={`${card} divide-y divide-slate-100`}>
         {classes.map((c) => (

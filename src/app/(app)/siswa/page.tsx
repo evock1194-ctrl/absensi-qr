@@ -5,6 +5,7 @@ import { KeyRound, Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lu
 import { isAdmin, requireContext } from "@/lib/auth";
 import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow, StudentRow } from "@/lib/types";
+import { signPhotoUrls } from "@/lib/photos";
 import { isUuid } from "@/lib/utils";
 import { addStudent, deleteStudent, importStudents, resetQr, toggleStudent, unlinkStudent, updateStudent } from "./actions";
 
@@ -23,7 +24,7 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
 
   let query = supabase
     .from("students")
-    .select(admin ? "id,class_id,nis,full_name,qr_token,is_active,claim_code,user_id,classes(name)" : "id,class_id,nis,full_name,qr_token,is_active,classes(name)")
+    .select(admin ? "id,class_id,nis,full_name,qr_token,is_active,claim_code,user_id,photo_path,classes(name)" : "id,class_id,nis,full_name,qr_token,is_active,photo_path,classes(name)")
     .order("full_name")
     .limit(LIMIT);
   if (classId) query = query.eq("class_id", classId);
@@ -35,6 +36,7 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
   ]);
   const classList = (classes ?? []) as ClassRow[];
   const list = (students ?? []) as unknown as StudentRow[];
+  const photoUrls = await signPhotoUrls(supabase, list.map((s) => s.photo_path));
 
   const kartuHref = classId ? `/siswa/kartu?class=${classId}` : "/siswa/kartu";
 
@@ -134,7 +136,16 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
       <ul className={`${card} divide-y divide-slate-100`}>
         {list.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
+                {s.photo_path && photoUrls.get(s.photo_path) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photoUrls.get(s.photo_path)} alt="" width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  s.full_name.slice(0, 1).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0">
               <p className="truncate font-semibold text-slate-900">
                 {s.full_name}
                 {!s.is_active && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Nonaktif</span>}
@@ -153,6 +164,7 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
                   )}
                 </p>
               )}
+              </div>
             </div>
             {admin && (
               <div className="flex flex-wrap items-center gap-1.5">

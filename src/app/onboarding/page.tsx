@@ -15,16 +15,17 @@ interface Reg {
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const ctx = await requireNoTenant();
 
-  // Jika email sudah diundang admin sekolah (guru/operator), langsung gabungkan.
-  const { data: claimed } = await ctx.supabase.rpc("claim_invitation");
+  // Dua query paralel: cek undangan (guru/operator) dan status pendaftaran siswa terakhir.
+  const [{ data: claimed }, { data: regs }] = await Promise.all([
+    ctx.supabase.rpc("claim_invitation"),
+    ctx.supabase
+      .from("student_registrations")
+      .select("status,note,nis")
+      .eq("user_id", ctx.userId)
+      .order("created_at", { ascending: false })
+      .limit(1),
+  ]);
   if (claimed === true) redirect("/dashboard");
-
-  const { data: regs } = await ctx.supabase
-    .from("student_registrations")
-    .select("status,note,nis")
-    .eq("user_id", ctx.userId)
-    .order("created_at", { ascending: false })
-    .limit(1);
   const reg = ((regs ?? []) as Reg[])[0];
   const sp = await searchParams;
 

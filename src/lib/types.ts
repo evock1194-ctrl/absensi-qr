@@ -38,6 +38,7 @@ export interface StudentRow {
   is_active: boolean;
   claim_code?: string;
   user_id?: string | null;
+  photo_path?: string | null;
   classes?: { name: string } | null;
 }
 
@@ -79,6 +80,15 @@ export interface ReportRow {
 }
 
 export type ScanResult =
-  | { result: "ok" | "duplicate"; name: string; nis: string; class: string; status: AttendanceStatus; time: string | null }
+  | {
+      result: "ok" | "duplicate";
+      name: string;
+      nis: string;
+      class: string;
+      status: AttendanceStatus;
+      time: string | null;
+      photo?: string | null;
+      photoUrl?: string | null;
+    }
   | { result: "inactive" | "wrong_class"; name: string; nis: string; class: string }
   | { result: "not_found" | "forbidden" | "invalid" | "error"; message?: string };

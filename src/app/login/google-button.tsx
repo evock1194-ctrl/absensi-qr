@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { btnSecondary } from "@/components/ui";
@@ -9,12 +9,23 @@ export function GoogleButton() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  // Jika user menekan "kembali" dari halaman Google, tombol tidak boleh terkunci.
+  useEffect(() => {
+    const onShow = () => setLoading(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   async function signIn() {
     setLoading(true);
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        // Selalu tampilkan pemilih akun Google, agar siswa/operator/admin bisa ganti akun setelah logout.
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) {
       setLoading(false);

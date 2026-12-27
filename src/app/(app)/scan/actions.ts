@@ -2,6 +2,7 @@
 
 import { requireContext } from "@/lib/auth";
 import type { ScanResult } from "@/lib/types";
+import { signPhotoUrls } from "@/lib/photos";
 import { isUuid } from "@/lib/utils";
 
 export async function scanAttendance(rawToken: string, classId: string | null): Promise<ScanResult> {
@@ -13,5 +14,12 @@ export async function scanAttendance(rawToken: string, classId: string | null): 
 
   const { data, error } = await supabase.rpc("scan_attendance", { p_token: token, p_class: classId });
   if (error || !data) return { result: "error", message: "Gagal menghubungi server." };
-  return data as ScanResult;
+  const result = data as ScanResult;
+
+  // Sertakan foto siswa (URL bertanda tangan, berlaku 5 menit) agar petugas bisa mencocokkan wajah.
+  if ((result.result === "ok" || result.result === "duplicate") && result.photo) {
+    const urls = await signPhotoUrls(supabase, [result.photo], 300);
+    result.photoUrl = urls.get(result.photo) ?? null;
+  }
+  return result;
 }

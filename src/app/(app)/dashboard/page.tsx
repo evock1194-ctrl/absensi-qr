@@ -6,6 +6,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { btnPrimary, card, input, Notice, PageHeader, StatusBadge } from "@/components/ui";
 import type { ClassRow, DailyRow } from "@/lib/types";
 import { formatDateLong, formatTime, isDate, isUuid, todayIn } from "@/lib/utils";
+import { resetDayAttendance } from "./actions";
 import { StatusEditor } from "./status-editor";
 
 type SP = { date?: string; class?: string; q?: string; ok?: string; error?: string };
@@ -27,6 +28,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       : Promise.resolve({ count: 0 }),
   ]);
   const pendingCount = pending.count ?? 0;
+  const canReset = isAdmin(profile.role);
+  const className = classId ? ((classes ?? []) as ClassRow[]).find((c) => c.id === classId)?.name : null;
 
   const all = (daily ?? []) as DailyRow[];
   const rows = q ? all.filter((r) => r.full_name.toLowerCase().includes(q) || r.nis.toLowerCase().includes(q)) : all;
@@ -87,6 +90,30 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </SubmitButton>
       </Form>
 
+      {canReset && (
+        <details className="mb-5">
+          <summary className="inline-block cursor-pointer list-none rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">
+            Reset absensi...
+          </summary>
+          <form action={resetDayAttendance} className={`${card} mt-2 flex flex-wrap items-center justify-between gap-3 border-rose-200 p-4`}>
+            <input type="hidden" name="date" value={date} />
+            <input type="hidden" name="class_id" value={classId ?? ""} />
+            <input type="hidden" name="back" value={back} />
+            <p className="text-sm text-slate-700">
+              Hapus <strong>semua catatan absensi</strong> tanggal <strong>{formatDateLong(date)}</strong> untuk{" "}
+              <strong>{className ?? "SEMUA kelas"}</strong>. Tindakan ini tidak bisa dibatalkan.
+            </p>
+            <SubmitButton
+              confirmMessage={`Yakin hapus semua absensi ${formatDateLong(date)} untuk ${className ?? "SEMUA kelas"}? Tidak bisa dibatalkan.`}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              Reset absensi
+            </SubmitButton>
+          </form>
+        </details>
+      )}
+
+
       {all.length >= 1000 && <Notice kind="error">Daftar dibatasi 1000 siswa. Pilih kelas tertentu untuk melihat semuanya.</Notice>}
 
       {/* Mobile: kartu */}
@@ -101,7 +128,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <StatusBadge status={r.status} />
-              <StatusEditor row={r} date={date} back={back} />
+              <StatusEditor row={r} date={date} back={back} canReset={canReset} />
             </div>
           </li>
         ))}
@@ -134,7 +161,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </td>
                 <td className="max-w-[200px] truncate px-4 py-3 text-slate-500">{r.notes ?? ""}</td>
                 <td className="px-4 py-3 text-right">
-                  <StatusEditor row={r} date={date} back={back} />
+                  <StatusEditor row={r} date={date} back={back} canReset={canReset} />
                 </td>
               </tr>
             ))}

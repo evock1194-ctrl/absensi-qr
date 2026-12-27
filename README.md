@@ -10,6 +10,8 @@ Aplikasi absensi kelas berbasis QR Code. Next.js (App Router) + Supabase + Tailw
      1. `supabase/migrations/0001_init.sql`
      2. `supabase/migrations/0002_siswa_enum.sql`
      3. `supabase/migrations/0003_siswa.sql`
+     4. `supabase/migrations/0004_siswa_profil.sql` (foto + profil siswa)
+     5. `supabase/migrations/0005_perf_rls.sql` (optimasi RLS)
    - *Authentication → Providers → Google*: aktifkan dan isi Client ID/Secret dari Google Cloud Console.
    - *Authentication → URL Configuration*: tambahkan Redirect URL
      `http://localhost:3000/auth/callback` dan `https://<domain-vercel>/auth/callback`.
@@ -42,3 +44,10 @@ Import repository, isi env `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_
 - **Daftar mandiri:** Admin membagikan *kode sekolah* (Pengaturan). Siswa memilih "daftar ke sekolah", mengisi kelas, NIS, nama.
   Pendaftaran muncul di menu *Pendaftaran* dan harus disetujui Admin.
 - Siswa hanya melihat QR dan riwayat absensinya sendiri (dijaga oleh RLS). Percobaan kode salah dibatasi: 5 kali gagal = kunci 15 menit.
+
+## Fitur tambahan
+- **Tambah kelas massal:** Data Kelas, "Tambah banyak kelas". Satu kelas per baris, pola `X IPA {1-5}` membuat X IPA 1 sampai 5.
+- **Reset absen (Admin):** per siswa lewat tombol "Ubah" di dashboard, atau satu tanggal (opsional satu kelas) lewat "Reset absensi...".
+- **Profil siswa:** siswa mengubah nama, HP, tanggal lahir, alamat, dan foto (disimpan di bucket privat `student-photos`).
+  Foto muncul di hasil scan sehingga petugas bisa mencocokkan wajah.
+- `vercel.json` memaksa fungsi berjalan di region `sin1` (Singapore). Ubah jika region Supabase Anda berbeda.

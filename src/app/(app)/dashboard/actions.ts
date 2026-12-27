@@ -32,3 +32,48 @@ export async function setStatus(formData: FormData) {
   revalidatePath("/dashboard");
   redirect(`${backPath}${sep}ok=${encodeURIComponent("Status diperbarui.")}`);
 }
+
+function backTo(formData: FormData) {
+  const back = str(formData, "back");
+  return back.startsWith("/dashboard") ? back : "/dashboard";
+}
+
+function withParam(path: string, key: string, value: string) {
+  return `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
+}
+
+/** Admin: hapus catatan absensi satu siswa pada satu tanggal (kembali ke "belum hadir"). */
+export async function resetStudentAttendance(formData: FormData) {
+  const { supabase, profile } = await requireContext();
+  const back = backTo(formData);
+  if (profile.role !== "admin") redirect(withParam(back, "error", "Hanya Admin yang bisa mereset absensi."));
+
+  const student = str(formData, "student_id");
+  const date = str(formData, "date");
+  if (!isUuid(student) || !isDate(date)) redirect(withParam(back, "error", "Data tidak valid."));
+
+  const { error } = await supabase.from("attendances").delete().eq("student_id", student).eq("date", date);
+  if (error) redirect(withParam(back, "error", "Gagal mereset absensi."));
+
+  revalidatePath("/dashboard");
+  redirect(withParam(back, "ok", "Absensi siswa direset."));
+}
+
+/** Admin: hapus seluruh catatan absensi pada satu tanggal (opsional: satu kelas). */
+export async function resetDayAttendance(formData: FormData) {
+  const { supabase, profile } = await requireContext();
+  const back = backTo(formData);
+  if (profile.role !== "admin") redirect(withParam(back, "error", "Hanya Admin yang bisa mereset absensi."));
+
+  const date = str(formData, "date");
+  const classId = str(formData, "class_id");
+  if (!isDate(date) || (classId && !isUuid(classId))) redirect(withParam(back, "error", "Data tidak valid."));
+
+  let q = supabase.from("attendances").delete({ count: "exact" }).eq("date", date);
+  if (classId) q = q.eq("class_id", classId);
+  const { error, count } = await q;
+  if (error) redirect(withParam(back, "error", "Gagal mereset absensi."));
+
+  revalidatePath("/dashboard");
+  redirect(withParam(back, "ok", `${count ?? 0} catatan absensi dihapus.`));
+}

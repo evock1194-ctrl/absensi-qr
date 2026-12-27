@@ -15,10 +15,8 @@ export default async function KartuPage({ searchParams }: { searchParams: Promis
   const classId = isUuid(sp.class) ? sp.class : null;
   const studentId = isUuid(sp.student) ? sp.student : null;
 
-  const { data: classes } = await supabase.from("classes").select("id,name,academic_year").order("name");
-
-  let students: StudentRow[] = [];
-  if (classId || studentId) {
+  let studentQuery = null as ReturnType<typeof buildQuery> | null;
+  function buildQuery() {
     let query = supabase
       .from("students")
       .select("id,class_id,nis,full_name,qr_token,is_active,classes(name)")
@@ -26,9 +24,16 @@ export default async function KartuPage({ searchParams }: { searchParams: Promis
       .order("full_name")
       .limit(LIMIT);
     query = studentId ? query.eq("id", studentId) : query.eq("class_id", classId!);
-    const { data } = await query;
-    students = (data ?? []) as unknown as StudentRow[];
+    return query;
   }
+  if (classId || studentId) studentQuery = buildQuery();
+
+  // Daftar kelas dan daftar siswa diambil bersamaan.
+  const [{ data: classes }, studentRes] = await Promise.all([
+    supabase.from("classes").select("id,name,academic_year").order("name"),
+    studentQuery ?? Promise.resolve({ data: [] }),
+  ]);
+  const students = (studentRes.data ?? []) as unknown as StudentRow[];
 
   return (
     <div className="mx-auto max-w-5xl">

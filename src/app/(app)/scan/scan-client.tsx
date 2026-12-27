@@ -20,12 +20,12 @@ interface LogItem {
 
 const DUPLICATE_WINDOW_MS = 4000;
 
-function describe(r: ScanResult): { ok: boolean; tone: "ok" | "warn" | "error"; title: string; detail: string } {
+function describe(r: ScanResult): { ok: boolean; tone: "ok" | "warn" | "error"; title: string; detail: string; photoUrl?: string | null } {
   switch (r.result) {
     case "ok":
-      return { ok: true, tone: "ok", title: r.status === "terlambat" ? "Berhasil (Terlambat)" : "Berhasil!", detail: `${r.name} - ${r.class}` };
+      return { ok: true, tone: "ok", title: r.status === "terlambat" ? "Berhasil (Terlambat)" : "Berhasil!", detail: `${r.name} - ${r.class}`, photoUrl: r.photoUrl };
     case "duplicate":
-      return { ok: false, tone: "warn", title: "Sudah absen hari ini", detail: `${r.name} - ${r.class}${r.time ? ` (${r.time})` : ""}` };
+      return { ok: false, tone: "warn", title: "Sudah absen hari ini", detail: `${r.name} - ${r.class}${r.time ? ` (${r.time})` : ""}`, photoUrl: r.photoUrl };
     case "inactive":
       return { ok: false, tone: "error", title: "Siswa nonaktif", detail: `${r.name} - ${r.class}` };
     case "wrong_class":
@@ -211,10 +211,15 @@ export function ScanClient({ classes }: { classes: ClassRow[] }) {
             className={`fixed inset-x-3 bottom-20 z-40 rounded-2xl border-2 p-4 shadow-xl md:static md:mb-4 md:shadow-none ${TONE[current.tone].box}`}
           >
             <div className="flex items-center gap-3">
-              {(() => {
-                const I = TONE[current.tone].Icon;
-                return <I size={36} className="shrink-0" />;
-              })()}
+              {current.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={current.photoUrl} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+              ) : (
+                (() => {
+                  const I = TONE[current.tone].Icon;
+                  return <I size={36} className="shrink-0" />;
+                })()
+              )}
               <div className="min-w-0">
                 <p className="text-lg font-bold leading-tight">{current.title}</p>
                 <p className="truncate text-sm">{current.detail}</p>
