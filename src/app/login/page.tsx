@@ -12,8 +12,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1 className="text-2xl font-bold text-slate-900">QR-Hadir</h1>
         <p className="mb-6 mt-1 text-sm text-slate-500">Absensi kelas berbasis QR Code</p>
         {error && (
-          <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            Login gagal. Silakan coba lagi.
+          <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-left text-sm text-rose-700">
+            {error === "profile"
+              ? "Login Google berhasil, tetapi data profil tidak ditemukan di database. Pastikan migrasi SQL (supabase/migrations/0001_init.sql) sudah dijalankan, lalu coba lagi."
+              : "Login gagal. Silakan coba lagi."}
           </p>
         )}
         <GoogleButton />

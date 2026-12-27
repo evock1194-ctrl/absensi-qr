@@ -20,7 +20,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   if (!user) return null;
 
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (!profile) return null;
+  if (!profile) return null; // user login tapi baris profiles tidak ada / tabel belum dibuat
 
   let tenant: Tenant | null = null;
   if (profile.tenant_id) {
@@ -33,7 +33,8 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
 /** Halaman yang butuh login + sudah punya sekolah. */
 export async function requireContext(): Promise<AppContext & { tenant: Tenant }> {
   const ctx = await getContext();
-  if (!ctx) redirect("/login");
+  // "?error=profile" mencegah loop: proxy tidak mengalihkan /login ke /dashboard jika ada error.
+  if (!ctx) redirect("/login?error=profile");
   if (!ctx.tenant) redirect("/onboarding");
   return ctx as AppContext & { tenant: Tenant };
 }

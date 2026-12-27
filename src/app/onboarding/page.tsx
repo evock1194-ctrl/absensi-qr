@@ -5,7 +5,7 @@ import { createSchool } from "./actions";
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const ctx = await getContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect("/login?error=profile");
   if (ctx.tenant) redirect("/dashboard");
 
   // Jika email sudah diundang admin sekolah, langsung gabungkan.
