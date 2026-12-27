@@ -1,7 +1,7 @@
 import Form from "next/form";
 import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
-import { KeyRound, Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
+import { FileSpreadsheet, KeyRound, Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
 import { isAdmin, requireContext } from "@/lib/auth";
 import { Popover } from "@/components/popover";
 import { btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
@@ -46,6 +46,9 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Data Siswa" subtitle={admin ? "Kelola siswa dan kartu QR" : "Daftar siswa"}>
         {admin && (
           <>
+            <a href="/siswa/template" className={btnSecondary}>
+              <FileSpreadsheet size={16} /> Template Excel
+            </a>
             <a href={`/siswa/kode-klaim/export${classId ? `?class=${classId}` : ""}`} className={btnSecondary}>
               <KeyRound size={16} /> Export kode klaim
             </a>
@@ -96,12 +99,13 @@ export default async function SiswaPage({ searchParams }: { searchParams: Promis
           </form>
 
           <form action={importStudents} className={`${card} grid gap-3 p-4`}>
-            <h2 className="text-sm font-semibold text-slate-700">Import CSV</h2>
+            <h2 className="text-sm font-semibold text-slate-700">Import dari Excel</h2>
             <p className="text-xs text-slate-500">
-              Kolom: <code className="rounded bg-slate-100 px-1">nis,nama,kelas</code>. Kolom kelas boleh dikosongkan jika memilih kelas default.
-              NIS yang sudah ada akan diperbarui.
+              Unduh <a href="/siswa/template" className="font-semibold text-indigo-600 underline">template Excel</a>, isi kolom{" "}
+              <code className="rounded bg-slate-100 px-1">NIS, Nama, Kelas</code>, lalu unggah (.xlsx atau .csv). Kolom kelas boleh dikosongkan jika
+              memilih kelas default. NIS yang sudah ada akan diperbarui.
             </p>
-            <input type="file" name="file" accept=".csv,text/csv" required className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold" />
+            <input type="file" name="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold" />
             <select name="class_id" className={input} defaultValue="" aria-label="Kelas default">
               <option value="">Kelas default (opsional)</option>
               {classList.map((c) => (

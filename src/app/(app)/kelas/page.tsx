@@ -1,11 +1,11 @@
 import { SubmitButton } from "@/components/submit-button";
-import { Pencil, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Pencil, Trash2, Upload } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Popover } from "@/components/popover";
-import { btnDanger, btnPrimary, card, input, label, Notice, PageHeader } from "@/components/ui";
+import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
 import type { ClassRow } from "@/lib/types";
-import { addClass, addClassesBulk, deleteClass, updateClass } from "./actions";
+import { addClass, addClassesBulk, deleteClass, importClasses, updateClass } from "./actions";
 
 export default async function KelasPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -23,7 +23,11 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Data Kelas" subtitle="Kelola kelas dan tahun ajaran" />
+      <PageHeader title="Data Kelas" subtitle="Kelola kelas dan tahun ajaran">
+        <a href="/kelas/template" className={btnSecondary}>
+          <FileSpreadsheet size={16} /> Template Excel
+        </a>
+      </PageHeader>
       {sp.ok && <Notice kind="success">{sp.ok}</Notice>}
       {sp.error && <Notice kind="error">{sp.error}</Notice>}
 
@@ -45,6 +49,33 @@ export default async function KelasPage({ searchParams }: { searchParams: Promis
         </SubmitButton>
       </form>
 
+      <form action={importClasses} className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end`}>
+        <div>
+          <label htmlFor="class_file" className={label}>
+            Import kelas dari Excel
+          </label>
+          <input
+            id="class_file"
+            type="file"
+            name="file"
+            required
+            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            className="w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Unduh <a href="/kelas/template" className="font-semibold text-indigo-600 underline">template Excel</a>. Kolom: Nama Kelas, Tahun Ajaran (opsional).
+          </p>
+        </div>
+        <div>
+          <label htmlFor="import_year" className={label}>
+            Tahun ajaran default
+          </label>
+          <input id="import_year" name="academic_year" required defaultValue={defaultYear} pattern="\d{4}/\d{4}" className={input} />
+        </div>
+        <SubmitButton className={btnSecondary}>
+          <Upload size={16} /> Import
+        </SubmitButton>
+      </form>
       <details className={`${card} mb-5`}>
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-indigo-600">+ Tambah banyak kelas sekaligus</summary>
         <form action={addClassesBulk} className="grid gap-3 border-t border-slate-100 p-4">

@@ -4,11 +4,12 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { isUuid, parseCsv, str, withMsg } from "@/lib/utils";
+import { isUuid, str, withMsg } from "@/lib/utils";
+import { readRows, UploadError } from "@/lib/xlsx";
 
 const PATH = "/siswa";
 const MAX_IMPORT_ROWS = 2000;
-const MAX_FILE_BYTES = 1_000_000;
+const MAX_FILE_BYTES = 2_000_000;
 
 function fields(formData: FormData) {
   const nis = str(formData, "nis");
@@ -77,18 +78,22 @@ export async function deleteStudent(formData: FormData) {
   redirect(withMsg(PATH, "ok", "Siswa dan riwayat absensinya dihapus."));
 }
 
-/** Import CSV: kolom `nis, nama, kelas`. `kelas` opsional jika kelas default dipilih. */
+/** Import Excel (.xlsx) atau CSV: kolom `nis, nama, kelas`. `kelas` opsional jika kelas default dipilih. */
 export async function importStudents(formData: FormData) {
   const { supabase, profile } = await requireAdmin();
 
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) redirect(withMsg(PATH, "error", "Pilih file CSV."));
-  if (file.size > MAX_FILE_BYTES) redirect(withMsg(PATH, "error", "File terlalu besar (maks. 1 MB)."));
+  if (!(file instanceof File) || file.size === 0) redirect(withMsg(PATH, "error", "Pilih file Excel (.xlsx) atau CSV."));
 
   const defaultClass = str(formData, "class_id");
   if (defaultClass && !isUuid(defaultClass)) redirect(withMsg(PATH, "error", "Kelas tidak valid."));
 
-  let rows = parseCsv(await file.text());
+  let rows: string[][];
+  try {
+    rows = await readRows(file, MAX_FILE_BYTES);
+  } catch (e) {
+    redirect(withMsg(PATH, "error", e instanceof UploadError ? e.message : "File tidak bisa dibaca."));
+  }
   if (rows.length && /^nis$/i.test(rows[0][0] ?? "")) rows = rows.slice(1);
   if (rows.length === 0) redirect(withMsg(PATH, "error", "File kosong."));
   if (rows.length > MAX_IMPORT_ROWS) redirect(withMsg(PATH, "error", `Maksimal ${MAX_IMPORT_ROWS} baris per import.`));

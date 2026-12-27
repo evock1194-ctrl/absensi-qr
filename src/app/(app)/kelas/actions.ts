@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { isUuid, str, withMsg } from "@/lib/utils";
+import { readRows, UploadError } from "@/lib/xlsx";
 
 const PATH = "/kelas";
 
@@ -78,15 +79,37 @@ function expand(line: string): string[] {
  * Format baris: `Nama` atau `Nama; 2026/2027` (tahun ajaran per baris, opsional).
  */
 export async function addClassesBulk(formData: FormData) {
-  const { supabase, profile } = await requireAdmin();
   const defaultYear = str(formData, "academic_year");
   if (!/^\d{4}\/\d{4}$/.test(defaultYear)) redirect(withMsg(PATH, "error", "Tahun ajaran harus berformat 2026/2027."));
-
   const raw = str(formData, "names").slice(0, 10000);
+  await saveClassLines(raw.split(/\r?\n/), defaultYear);
+}
+
+/** Import kelas dari Excel (.xlsx) atau CSV: kolom `Nama Kelas`, `Tahun Ajaran` (opsional). */
+export async function importClasses(formData: FormData) {
+  await requireAdmin();
+  const defaultYear = str(formData, "academic_year");
+  if (!/^\d{4}\/\d{4}$/.test(defaultYear)) redirect(withMsg(PATH, "error", "Tahun ajaran default harus berformat 2026/2027."));
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) redirect(withMsg(PATH, "error", "Pilih file Excel (.xlsx) atau CSV."));
+  let rows: string[][];
+  try {
+    rows = await readRows(file, 1_000_000);
+  } catch (e) {
+    redirect(withMsg(PATH, "error", e instanceof UploadError ? e.message : "File tidak bisa dibaca."));
+  }
+  if (rows.length && /^(nama|kelas)/i.test(rows[0][0] ?? "")) rows = rows.slice(1);
+  if (rows.length === 0) redirect(withMsg(PATH, "error", "File tidak berisi data kelas."));
+  if (rows.length > 500) redirect(withMsg(PATH, "error", "Maksimal 500 baris per import."));
+  const lines = rows.map(([name = "", year = ""]) => (year ? `${name}; ${year}` : name));
+  await saveClassLines(lines, defaultYear);
+}
+
+async function saveClassLines(lines: string[], defaultYear: string) {
+  const { supabase, profile } = await requireAdmin();
   const seen = new Set<string>();
   const rows: { tenant_id: string | null; name: string; academic_year: string }[] = [];
-
-  for (const line of raw.split(/\r?\n/)) {
+  for (const line of lines) {
     const [namePart, yearPart] = line.split(";").map((p) => p.trim());
     if (!namePart) continue;
     const year = yearPart || defaultYear;
@@ -101,17 +124,14 @@ export async function addClassesBulk(formData: FormData) {
       rows.push({ tenant_id: profile.tenant_id, name, academic_year: year });
     }
   }
-
   if (rows.length === 0) redirect(withMsg(PATH, "error", "Isi minimal satu nama kelas."));
   if (rows.length > MAX_BULK) redirect(withMsg(PATH, "error", `Maksimal ${MAX_BULK} kelas sekali tambah.`));
-
   // ignoreDuplicates: kelas yang sudah ada dilewati, hanya yang baru dikembalikan.
   const { data, error } = await supabase
     .from("classes")
     .upsert(rows, { onConflict: "tenant_id,name,academic_year", ignoreDuplicates: true })
     .select("id");
   if (error) redirect(withMsg(PATH, "error", "Gagal menambah kelas."));
-
   const added = data?.length ?? 0;
   const skipped = rows.length - added;
   revalidatePath(PATH);
