@@ -3,8 +3,43 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import {
-  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, GraduationCap, Menu, QrCode, ShieldCheck, Smartphone, X, Zap,
+  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, GraduationCap, LogOut, Menu, QrCode, ShieldCheck, Smartphone, X, Zap,
 } from "lucide-react";
+
+export interface LandingUser {
+  name: string;
+  email: string;
+  avatar: string | null;
+  /** Tujuan tombol utama sesuai peran (dashboard, kartu saya, panel super admin, dst). */
+  href: string;
+  label: string;
+}
+
+function UserChip({ user }: { user: LandingUser }) {
+  return (
+    <span className="flex items-center gap-2 rounded-full border border-white/70 bg-white/80 py-1 pl-1 pr-3 text-sm font-semibold text-slate-700 shadow-sm">
+      <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-xs font-bold text-indigo-600">
+        {user.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatar} alt="" width={28} height={28} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+        ) : (
+          user.name.slice(0, 1).toUpperCase()
+        )}
+      </span>
+      <span className="max-w-[140px] truncate">{user.name}</span>
+    </span>
+  );
+}
+
+function SignOutButton({ className = "" }: { className?: string }) {
+  return (
+    <form action="/auth/signout" method="post">
+      <button type="submit" title="Keluar" aria-label="Keluar" className={`rounded-xl p-2 text-slate-500 transition hover:bg-white hover:text-rose-600 ${className}`}>
+        <LogOut size={18} />
+      </button>
+    </form>
+  );
+}
 
 const NAV = [
   { href: "#fitur", label: "Fitur" },
@@ -20,7 +55,7 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-function Navbar() {
+function Navbar({ user }: { user: LandingUser | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -48,13 +83,28 @@ function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Link href="/login/siswa" className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Masuk Siswa</Link>
-          <Link
-            href="/login/staf"
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
-          >
-            Admin / Operator
-          </Link>
+          {user ? (
+            <>
+              <UserChip user={user} />
+              <Link
+                href={user.href}
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
+              >
+                {user.label}
+              </Link>
+              <SignOutButton />
+            </>
+          ) : (
+            <>
+              <Link href="/login/siswa" className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Masuk Siswa</Link>
+              <Link
+                href="/login/staf"
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:shadow-lg"
+              >
+                Admin / Operator
+              </Link>
+            </>
+          )}
         </div>
         <button
           className="rounded-lg p-2 text-slate-700 md:hidden"
@@ -72,10 +122,20 @@ function Navbar() {
               {n.label}
             </a>
           ))}
-          <div className="flex gap-2 pt-2">
-            <Link href="/login/siswa" className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-semibold text-slate-700">Masuk Siswa</Link>
-            <Link href="/login/staf" className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">Admin / Operator</Link>
-          </div>
+          {user ? (
+            <div className="space-y-2 pt-2">
+              <UserChip user={user} />
+              <div className="flex gap-2">
+                <Link href={user.href} className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">{user.label}</Link>
+                <SignOutButton className="border border-slate-200 bg-white" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2 pt-2">
+              <Link href="/login/siswa" className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-semibold text-slate-700">Masuk Siswa</Link>
+              <Link href="/login/staf" className="flex-1 rounded-xl bg-indigo-600 py-2 text-center text-sm font-semibold text-white">Admin / Operator</Link>
+            </div>
+          )}
         </div>
       )}
     </header>
@@ -182,7 +242,7 @@ function PhoneVisual() {
   );
 }
 
-function Hero() {
+function Hero({ user }: { user: LandingUser | null }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-white via-white to-violet-100/70 pt-28 sm:pt-32">
       <div className="bg-grid-fade pointer-events-none absolute inset-y-0 right-0 w-full md:w-1/2" />
@@ -200,19 +260,36 @@ function Hero() {
             Solusi absensi digital praktis, cepat, dan akurat untuk sekolah &amp; kampus. Catat kehadiran siswa secara real-time dalam hitungan detik tanpa kertas.
           </motion.p>
           <motion.div variants={item} className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <Link
-              href="/login/siswa"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-            >
-              <GraduationCap size={17} className="text-indigo-600" /> Masuk Siswa
-            </Link>
-            <Link
-              href="/login/staf"
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
-            >
-              Admin / Operator
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  href={user.href}
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
+                >
+                  {user.label}
+                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                </Link>
+                <p className="self-center text-sm text-slate-500">
+                  Masuk sebagai <strong className="text-slate-700">{user.email}</strong>
+                </p>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login/siswa"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                >
+                  <GraduationCap size={17} className="text-indigo-600" /> Masuk Siswa
+                </Link>
+                <Link
+                  href="/login/staf"
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition duration-200 hover:scale-[1.03] hover:shadow-xl hover:shadow-indigo-500/40"
+                >
+                  Admin / Operator
+                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                </Link>
+              </>
+            )}
           </motion.div>
           <motion.ul variants={item} className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-600 lg:justify-start">
             {["Real-time Tracking", "Rekap Otomatis", "Anti-Manipulasi"].map((t) => (
@@ -246,7 +323,7 @@ const FAQ = [
   { q: "Apakah data bisa diekspor?", a: "Ya, laporan kehadiran dapat diekspor dari halaman Laporan." },
 ];
 
-function Sections() {
+function Sections({ user }: { user: LandingUser | null }) {
   return (
     <>
       <section id="fitur" className="scroll-mt-20 bg-white py-16 sm:py-20">
@@ -293,7 +370,7 @@ function Sections() {
                 <li key={t} className="flex items-center gap-2"><Check size={16} className="text-emerald-500" />{t}</li>
               ))}
             </ul>
-            <Link href="/login" className="mt-6 block rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white">Masuk</Link>
+            <Link href={user ? user.href : "/login"} className="mt-6 block rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white">{user ? user.label : "Masuk"}</Link>
             <p className="mt-3 text-xs text-slate-500">Sekolah baru didaftarkan oleh Super Admin.</p>
           </div>
         </div>
@@ -333,13 +410,13 @@ function Sections() {
   );
 }
 
-export function Landing() {
+export function Landing({ user }: { user: LandingUser | null }) {
   return (
     <div className="overflow-x-hidden">
-      <Navbar />
+      <Navbar user={user} />
       <main>
-        <Hero />
-        <Sections />
+        <Hero user={user} />
+        <Sections user={user} />
       </main>
     </div>
   );

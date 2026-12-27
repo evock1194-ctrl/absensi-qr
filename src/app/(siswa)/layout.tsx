@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogOut, QrCode } from "lucide-react";
 import { requireStudent } from "@/lib/auth";
 import { MotionRoot } from "@/components/motion-root";
@@ -13,7 +14,7 @@ export default async function SiswaLayout({ children }: { children: React.ReactN
         <div className="animate-float pointer-events-none absolute -right-16 top-96 h-64 w-64 rounded-full bg-indigo-400/25 blur-3xl" style={{ animationDelay: "1.5s" }} />
         <header className="sticky top-0 z-20 border-b border-white/60 bg-white/70 backdrop-blur-md">
           <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2">
+            <Link href="/" title="Ke beranda" className="flex min-w-0 items-center gap-2">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30">
                 <QrCode size={18} />
               </span>
@@ -21,7 +22,7 @@ export default async function SiswaLayout({ children }: { children: React.ReactN
                 <p className="text-sm font-bold text-slate-900">QR-Hadir</p>
                 <p className="truncate text-[11px] text-slate-500">{tenant.name}</p>
               </div>
-            </div>
+            </Link>
             <form action="/auth/signout" method="post">
               <button
                 type="submit"

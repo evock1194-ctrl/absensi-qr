@@ -21,6 +21,9 @@ export default async function SuperLayout({ children }: { children: React.ReactN
             <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-700">Super Admin</span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link href="/" className="text-xs font-semibold text-slate-500 hover:text-indigo-600">
+              Beranda
+            </Link>
             <span className="hidden truncate text-xs text-slate-500 sm:block">{profile.email}</span>
             <form action="/auth/signout" method="post">
               <SubmitButton className={`${btnSecondary} px-3 py-1.5 text-xs`}>
