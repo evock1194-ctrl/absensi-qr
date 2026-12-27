@@ -362,6 +362,10 @@ $$;
 -- =====================================================================
 -- Hak akses
 -- =====================================================================
+-- Beri akses Data API ke user login. Keamanan data tetap dijaga oleh RLS di atas.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
 revoke all on all tables in schema public from anon;
 revoke execute on all functions in schema public from public, anon;
 grant execute on function
