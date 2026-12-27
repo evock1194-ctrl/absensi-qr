@@ -1,0 +1,192 @@
+import Link from "next/link";
+import { Pencil, Printer, QrCode, RotateCcw, Trash2, Upload } from "lucide-react";
+import { isAdmin, requireContext } from "@/lib/auth";
+import { ConfirmButton } from "@/components/confirm-button";
+import { btnDanger, btnPrimary, btnSecondary, card, input, label, Notice, PageHeader } from "@/components/ui";
+import type { ClassRow, StudentRow } from "@/lib/types";
+import { isUuid } from "@/lib/utils";
+import { addStudent, deleteStudent, importStudents, resetQr, toggleStudent, updateStudent } from "./actions";
+
+const LIMIT = 300;
+
+type SP = { class?: string; q?: string; ok?: string; error?: string };
+
+export default async function SiswaPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const { supabase, profile } = await requireContext();
+  const admin = isAdmin(profile.role);
+  const sp = await searchParams;
+
+  const classId = isUuid(sp.class) ? sp.class : null;
+  // Buang karakter yang bermakna di filter PostgREST (koma, kurung, wildcard).
+  const q = (sp.q ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 60);
+
+  let query = supabase
+    .from("students")
+    .select("id,class_id,nis,full_name,qr_token,is_active,classes(name)")
+    .order("full_name")
+    .limit(LIMIT);
+  if (classId) query = query.eq("class_id", classId);
+  if (q) query = query.or(`full_name.ilike.%${q}%,nis.ilike.%${q}%`);
+
+  const [{ data: classes }, { data: students, error }] = await Promise.all([
+    supabase.from("classes").select("id,name,academic_year").order("name"),
+    query,
+  ]);
+  const classList = (classes ?? []) as ClassRow[];
+  const list = (students ?? []) as unknown as StudentRow[];
+
+  const kartuHref = classId ? `/siswa/kartu?class=${classId}` : "/siswa/kartu";
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageHeader title="Data Siswa" subtitle={admin ? "Kelola siswa dan kartu QR" : "Daftar siswa"}>
+        {admin && (
+          <Link href={kartuHref} className={btnSecondary}>
+            <Printer size={16} /> Cetak Kartu QR
+          </Link>
+        )}
+      </PageHeader>
+
+      {sp.ok && <Notice kind="success">{sp.ok}</Notice>}
+      {(sp.error || error) && <Notice kind="error">{sp.error ?? "Gagal memuat data siswa."}</Notice>}
+
+      {admin && (
+        <div className="mb-5 grid gap-4 lg:grid-cols-2">
+          <form action={addStudent} className={`${card} grid gap-3 p-4 sm:grid-cols-2`}>
+            <h2 className="text-sm font-semibold text-slate-700 sm:col-span-2">Tambah siswa</h2>
+            <div>
+              <label htmlFor="nis" className={label}>
+                NIS
+              </label>
+              <input id="nis" name="nis" required maxLength={30} className={input} />
+            </div>
+            <div>
+              <label htmlFor="class_id" className={label}>
+                Kelas
+              </label>
+              <select id="class_id" name="class_id" required className={input} defaultValue={classId ?? ""}>
+                <option value="" disabled>
+                  Pilih kelas
+                </option>
+                {classList.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.academic_year})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="full_name" className={label}>
+                Nama lengkap
+              </label>
+              <input id="full_name" name="full_name" required maxLength={150} className={input} />
+            </div>
+            <button type="submit" className={`${btnPrimary} sm:col-span-2`}>
+              Simpan siswa
+            </button>
+          </form>
+
+          <form action={importStudents} className={`${card} grid gap-3 p-4`}>
+            <h2 className="text-sm font-semibold text-slate-700">Import CSV</h2>
+            <p className="text-xs text-slate-500">
+              Kolom: <code className="rounded bg-slate-100 px-1">nis,nama,kelas</code>. Kolom kelas boleh dikosongkan jika memilih kelas default.
+              NIS yang sudah ada akan diperbarui.
+            </p>
+            <input type="file" name="file" accept=".csv,text/csv" required className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold" />
+            <select name="class_id" className={input} defaultValue="" aria-label="Kelas default">
+              <option value="">Kelas default (opsional)</option>
+              {classList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.academic_year})
+                </option>
+              ))}
+            </select>
+            <button type="submit" className={btnSecondary}>
+              <Upload size={16} /> Import
+            </button>
+          </form>
+        </div>
+      )}
+
+      <form className={`${card} mb-5 grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto]`}>
+        <select name="class" defaultValue={classId ?? ""} className={input} aria-label="Kelas">
+          <option value="">Semua kelas</option>
+          {classList.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({c.academic_year})
+            </option>
+          ))}
+        </select>
+        <input name="q" defaultValue={q} placeholder="Cari nama / NIS..." className={input} />
+        <button type="submit" className={btnPrimary}>
+          Cari
+        </button>
+      </form>
+
+      {list.length >= LIMIT && <Notice kind="error">Menampilkan {LIMIT} siswa pertama. Gunakan filter kelas atau pencarian.</Notice>}
+
+      <ul className={`${card} divide-y divide-slate-100`}>
+        {list.map((s) => (
+          <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-slate-900">
+                {s.full_name}
+                {!s.is_active && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">Nonaktif</span>}
+              </p>
+              <p className="text-xs text-slate-500">
+                {s.nis} · {s.classes?.name ?? "-"}
+              </p>
+            </div>
+            {admin && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Link href={`/siswa/kartu?student=${s.id}`} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+                  <QrCode size={14} /> Kartu
+                </Link>
+                <details className="relative">
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+                    <Pencil size={14} /> Ubah
+                  </summary>
+                  <form action={updateStudent} className="absolute right-0 z-10 mt-1 w-72 space-y-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                    <input type="hidden" name="id" value={s.id} />
+                    <input name="nis" defaultValue={s.nis} required maxLength={30} className={input} aria-label="NIS" />
+                    <input name="full_name" defaultValue={s.full_name} required maxLength={150} className={input} aria-label="Nama" />
+                    <select name="class_id" defaultValue={s.class_id} className={input} aria-label="Kelas">
+                      {classList.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.academic_year})
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" className={`${btnPrimary} w-full`}>
+                      Simpan
+                    </button>
+                  </form>
+                </details>
+                <form action={toggleStudent}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <input type="hidden" name="active" value={String(!s.is_active)} />
+                  <button type="submit" className="rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                    {s.is_active ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                </form>
+                <form action={resetQr}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <ConfirmButton message="Buat QR baru? Kartu lama tidak akan berlaku lagi." className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50">
+                    <RotateCcw size={14} /> Reset QR
+                  </ConfirmButton>
+                </form>
+                <form action={deleteStudent}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <ConfirmButton message={`Hapus ${s.full_name} beserta seluruh riwayat absensinya? Gunakan "Nonaktifkan" jika hanya ingin menyembunyikan.`} className={`${btnDanger} px-2 py-1.5 text-xs`} aria-label={`Hapus ${s.full_name}`}>
+                    <Trash2 size={14} />
+                  </ConfirmButton>
+                </form>
+              </div>
+            )}
+          </li>
+        ))}
+        {list.length === 0 && <li className="px-4 py-10 text-center text-sm text-slate-500">Belum ada siswa.</li>}
+      </ul>
+    </div>
+  );
+}
